@@ -6,10 +6,17 @@ disable-model-invocation: true
 
 <reviewers>
 
-- `/cross-harness-sub-agent` with a short broad review prompt written by the main agent
-- native sub-agent reading and following `.agents/skills/thermo-nuclear-code-quality-review/SKILL.md`
-- native sub-agent using `prompts/ponytail-review.md`
-- native sub-agent using `prompts/code-review.md`
+review lenses, in the order to pick them:
+
+1. a short broad review prompt written by the main agent
+2. reading and following `.agents/skills/thermo-nuclear-code-quality-review/SKILL.md`
+3. `prompts/code-review.md`
+4. `prompts/ponytail-review.md`
+
+run the first 2 picked lenses through `/cross-harness-sub-agent` and the rest as native sub-agents. picking fewer keeps them all cross-harness; at least 1 always is
+
+other reviewers:
+
 - harness's native code review agent
 - `codex` cli native review through the shared launcher:
   ```bash
@@ -37,7 +44,7 @@ for standalone reviews that use the shared reporting bar, supply it from `.githu
 
 </prompts>
 
-native sub-agent model routing:
+`/cross-harness-sub-agent` sets the cross-harness model; native sub-agent model routing:
 
 | harness     | model                       | reasoning                   |
 | ----------- | --------------------------- | --------------------------- |
