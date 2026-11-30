@@ -1,0 +1,5 @@
+interface:
+  display_name: "Find and fix production problems"
+  short_description: "Find production problems, fix them with PRs, prepare 1 release"
+policy:
+  allow_implicit_invocation: false
