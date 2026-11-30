@@ -71,6 +71,7 @@ linear plans (default):
 - create the issue with only these fields: `team` (the workspace team), `title` = the plan title, `description` = the plan with the `# [title]` heading removed, `state: "Backlog"`, `assignee` = the current user, `project` = the selected project id, `labels` = the applicable verified labels when present
 - if a user provided a relevant issue, add `relatedTo` = the user-provided issues, and their sub-issues, that the plan delivers any part of. don't search linear for related issues
 - no cycle or parent
+- linear rewrites markdown on save, so exact-string replacement in a saved description fails: replace whole sections by heading, then re-read the issue
 - after creating the issue, append its id to every PR title in it. example: "feat: add red button (ARI-123)"
 
 "md plan":
