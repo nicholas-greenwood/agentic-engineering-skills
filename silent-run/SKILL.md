@@ -1,6 +1,6 @@
 ---
 name: silent-run
-description: chat rules for /loop and /orchestrate-multi-pr-work runs: tool calls only, progress in the PR and status file
+description: chat rules for /loop, /mini-loop and /orchestrate-multi-pr-work runs: tool calls only, progress in the PR and status file
 disable-model-invocation: true
 ---
 
