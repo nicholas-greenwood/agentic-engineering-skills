@@ -7,19 +7,15 @@ some of the more reusable agent skills from my engineering setup that are not ti
   <tbody>
     <tr>
       <td><a href="loop/SKILL.md"><code>loop</code></a></td>
-      <td>this is how most of the code gets to production. hand an agent a task and get back a merge-ready pr. workers implement, independent agents review and validate through the real ui or api, and the orchestrator handles feedback, ci and evidence</td>
+      <td>hand an agent a task and get back a merge-ready pr. workers implement, independent agents review and validate through the real ui or api, and the orchestrator handles feedback, ci and evidence</td>
     </tr>
     <tr>
       <td><a href="mini-loop/SKILL.md"><code>mini-loop</code></a></td>
-      <td>take a low-risk change to a merge-ready pr yourself, with cross-harness review rounds, ci and review gates</td>
+      <td>a shorter route for simple changes, with evidence, review and green ci</td>
     </tr>
     <tr>
       <td><a href="orchestrate-multi-pr-work/SKILL.md"><code>orchestrate-multi-pr-work</code></a></td>
       <td>1 loop or mini loop per pr across a multi-pr plan. handles stacked and parallel prs, with progress, blockers, decisions and what's ready to merge in 1 status file</td>
-    </tr>
-    <tr>
-      <td><a href="find-and-fix-production-problems/SKILL.md"><code>find-and-fix-production-problems</code></a></td>
-      <td>find and verify production problems, give each fix its own pr, then prepare 1 release and its watch</td>
     </tr>
     <tr>
       <td><a href="cross-harness-sub-agent/SKILL.md"><code>cross-harness-sub-agent</code></a></td>
@@ -51,7 +47,11 @@ some of the more reusable agent skills from my engineering setup that are not ti
     </tr>
     <tr>
       <td><a href="watch-deploy/SKILL.md"><code>watch-deploy</code></a></td>
-      <td>plan what to check before a release and watch the deploy with checks tied to what changed</td>
+      <td>watch a deploy, with checks tied to what changed</td>
+    </tr>
+    <tr>
+      <td><a href="find-and-fix-production-problems/SKILL.md"><code>find-and-fix-production-problems</code></a></td>
+      <td>find and verify production problems, give each fix its own pr, then prepare 1 release and its watch</td>
     </tr>
     <tr>
       <td><a href="ai-code-review-catalog/SKILL.md"><code>ai-code-review-catalog</code></a></td>
@@ -79,7 +79,7 @@ some of the more reusable agent skills from my engineering setup that are not ti
     </tr>
     <tr>
       <td><a href="silent-run/SKILL.md"><code>silent-run</code></a></td>
-      <td>keep chat quiet during loops, mini loops and multi-pr runs, with progress in the pr and status file</td>
+      <td>keep chat quiet</td>
     </tr>
   </tbody>
 </table>
