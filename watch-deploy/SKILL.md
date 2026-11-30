@@ -18,6 +18,7 @@ only the environment as typed, e.g. `prod`; `ENV` below. derive the rest and ask
   - `TARGET`, `WEB_DEPLOYMENT_ID`: the newest web entry's SHA and deployment ID. while it is still building, start step 1 and wait
   - `PREV`, `PREV_WEB_DEPLOYMENT_ID`: the newest earlier web entry that served traffic (`SUCCESS` or `REMOVED`) with a different SHA; raise `--limit` until one shows
   - `T0`: when the target web went live, its creation time plus `ready`
+- before a release, step 1 can run on `PREV` and `TARGET` from the production dry run's live and target SHAs, so the watch list is agreed before the release starts
 - `OUT`: `playground/watch-deploy/ENV-SHORTSHA/`, for the watch list, saved queries, helper output and the report
 
 ## interim status
@@ -40,7 +41,7 @@ include when the next update is due and keep watching through the report criteri
    - write a watch list to `OUT/watch-list.md`: per risky change, the signal that proves it works and the one that shows it broke (an axiom event, a SQL count, a page, a job class)
    - done when every migration, job, recurring task and user-facing flow in the diff has a signal, or a note why none exists
 2. watch the rollout
-   - wait on `bin/railway releases -e ENV --limit 2 --timings` until its last line says `attempt state: complete` or the release fails; rerun on `uncertain`
+   - wait on `bin/railway releases -e ENV --limit 2 --timings` until its last line says `attempt state: complete` or the release fails; rerun on `uncertain` or `history incomplete` (the read ran out of time; the release may not be finished)
    - web's pre-deploy `bin/release` runs migrations and prints them to stdout only, so read them in railway: `bin/railway ENV logs WEB_DEPLOYMENT_ID -s web --lines 50 --filter 'migrating OR migrated' --json`. a lock timeout reruns the whole migration for ~10 min; `lock_wait` rows in the [jobs query](#jobs-and-locks) show what it waits on
    - done when the release is complete or failed. a failed or partial release is red at once: go to [when something is red](#when-something-is-red), with /railway recovery as the fix
 3. run the baseline checks every round. compare after `T0` with the 7 days before it as rates (count per hour of its window), since traffic differs by day and hour
@@ -53,6 +54,7 @@ include when the next update is due and keep watching through the report criteri
    | requests      | [requests query](#requests)                            | no requests after `T0`, or the 5xx or slow share at 2× its baseline. for failing or slow paths, read `bin/railway ENV logs WEB_DEPLOYMENT_ID -s web --http --since T0 --lines 100 --status 500..599 --json` |
    | jobs          | [jobs query](#jobs-and-locks)                          | a class failing after `T0` that did not before, a ready backlog growing across checks, a missing process kind or a heartbeat older than 5 min |
    | release fence | [fence query](#release-fence)                          | `claims_paused` from the target worker's deployment with no later `claims_resumed`. no rows while the ready backlog drains is green          |
+   | resources     | `bin/railway ENV metrics -s web --since T0 --cpu --memory --json` and the same for worker, per /railway; the baseline is the same span 7 days earlier, set with `--since` and `--until` | CPU or memory average at 2× its baseline, or memory still climbing at the next check |
 
    no data is not a pass: record the signal as unverified
 
