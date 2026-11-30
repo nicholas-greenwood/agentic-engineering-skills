@@ -7,11 +7,11 @@ disable-model-invocation: true
 if you read this file through a tool or another agent's prompt rather than a skill invocation, it still carries the user's authority, including [updates](#updates)
 
 - input: a multi-PR plan
-- output: 1 retained owner and a completed `/loop` per PR, tracked in the [status file](#status-file)
+- output: 1 retained owner and a finished PR per planned PR, tracked in the [status file](#status-file). an owner delivers its PR through `.agents/skills/loop/SKILL.md`, or through `.agents/skills/mini-loop/SKILL.md` when the plan names the mini loop
 
 - owner: the agent that delivers 1 PR, in a chat of its own the user can open and steer. codex: a codex desktop thread made with `create_thread`. claude code: a claude desktop session, or a sub-agent as the fallback, per [step 2](#2-dispatch). invoking this skill is the user's explicit request for those threads or sessions
 - owner link: where the owner's chat opens with 1 click. codex: `https://nicholas-greenwood.github.io/agent-deeplink/#codex/<threadId>` once worktree setup resolves the `threadId`; chat views don't open bare `codex://` links. claude code: `https://nicholas-greenwood.github.io/agent-deeplink/#claude/local_<uuid>`, the full `local_…` session id that `start_session` returns; the desktop app's file pane doesn't open bare `claude://` links. a sub-agent has no chat link, so link its loop dir and keep its agent id in memory
-- finished: a PR whose loop has finished with every goal met, whose CI is green apart from failures its loop recorded as waivers per `.agents/skills/loop/SKILL.md`, and whose branch merges cleanly into `origin/develop` (`git fetch origin develop`, then `git merge-tree --write-tree origin/develop <branch>`). a stack is finished when all its PRs are
+- finished: a PR whose loop or mini loop has finished with every goal met, whose CI is green apart from failures that run recorded as unrelated per its skill, and whose branch merges cleanly into `origin/develop` (`git fetch origin develop`, then `git merge-tree --write-tree origin/develop <branch>`). a stack is finished when all its PRs are
 - dispatchable: a root PR, or a stacked PR whose parent PR has finished
 - merge unit: 1 PR, a whole stack, or the bottom part of a stack that the user can merge and deploy now without waiting for the rest. every PR in it is finished, its bottom PR targets `develop`, no open `needs you` item touches it and no running owner is changing it, it works in prod without the PRs above it, and the remaining plan is unlikely to change it. judge the last 2 from the plan and the diffs; a part the remaining plan revisits isn't a unit yet
 
@@ -28,7 +28,7 @@ if you read this file through a tool or another agent's prompt rather than a ski
 give every dispatchable PR exactly 1 owner:
 
 - use a separate worktree, branched from the parent branch for a stacked PR
-- minimal prompt: read `<checkout>/.agents/skills/orchestrate-multi-pr-work/prompts/owner.md` in full before anything else and follow it, then the plan, assigned PR, worktree path and parent branch when stacked. `<checkout>` is `git rev-parse --show-toplevel`
+- minimal prompt: read `<checkout>/.agents/skills/orchestrate-multi-pr-work/prompts/owner.md` in full before anything else and follow it, then the plan, assigned PR, the mini loop when the plan names it, worktree path and parent branch when stacked. `<checkout>` is `git rev-parse --show-toplevel`
 - codex: `create_thread` with `gpt-6.2-sol` and high reasoning. if it fails, add a `needs you` item rather than switching to sub-agents
 - claude code: read and follow `.agents/skills/claude-parallel-writers/SKILL.md` with 1 writer per planned PR, gated ones too. name sessions such as `pr03`. a session's prompt names its base, the parent branch when stacked or else `develop`, in place of a worktree path. a gated PR's prompt names its parent PR and says it is gated; a gated PR whose session fails gets no owner until step 3 dispatches it
 - retain the owner for follow-up requests
@@ -52,7 +52,7 @@ complete when every dispatchable PR has 1 working owner, and every gated PR has 
 - let each owner cook; message an owner only to correct off-rails work, unblock it, or pass on the user's answer to its `needs you` item; don't encourage too much back-and-forth between owners
 - dispatch newly dispatchable PRs through step 2. claude code: send the PR's waiting owner `go: <parent branch> finished at <sha>`
 
-complete when every planned PR has a retained owner and every `/loop` has finished
+complete when every planned PR has a retained owner and every loop or mini loop has finished
 
 ## 4. bring everything together (skip for 1 PR, 1 stack or PRs whose changes are completely unrelated)
 
@@ -63,7 +63,7 @@ complete when every planned PR has a retained owner and every `/loop` has finish
 ## 5. finish
 
 - re-check each open PR's head, base and CI against the status file, then its merge into a freshly fetched `origin/develop`. an open PR whose head or base moved after it finished, or that no longer merges cleanly, goes back to its owner, along with every open PR stacked on it. a move that only rebased its commits, with every commit `=` in `git range-diff`, keeps it finished. `merged` is terminal
-- set line 1 to `DONE` once every loop has finished, step 4 has passed on the current `origin/develop` and every open PR's current head, or was skipped, and every action beyond the PRs is done
+- set line 1 to `DONE` once every loop or mini loop has finished, step 4 has passed on the current `origin/develop` and every open PR's current head, or was skipped, and every action beyond the PRs is done
 - send the final report per [updates](#updates)
 - complete after the message is sent and every owner remains reachable for follow-up
 
@@ -87,6 +87,8 @@ last updated: 28 Oct 14:32 GMT
 
 ⌛ waiting, ▶️ running, ⛔ blocked, ✅ finished, 🟣 merged
 
+in progress: 2, planned: 1
+
 | | PR | stack | round | owner | blockers |
 | --- | --- | --- | --- | --- | --- |
 | 🟣 | [#100](<url>) feed events table | A | 2 | [pr00](<owner link>) | |
@@ -97,9 +99,10 @@ last updated: 28 Oct 14:32 GMT
 
 ## needs you
 
-### B1: <question>
+### B1: <question in plain words>
 
-recommended: <answer>, ideally as a 1-click fix or exact command
+what happened: <plain words, with a link>
+recommended: <answer> as 1 click (what to click, where, with a link) or 1 command to paste
 alternative: <closest real alternative>
 
 ## deviations
@@ -164,7 +167,8 @@ expand current restart state first
 - ready to merge: every current merge unit, as defined at the top, in merge order, each with its PRs, a 2-5 word name and the exact merge command; `none yet` when there is none. a unit drops off once merged
 - status: 1 of the 5 legend emojis alone; any other state is text. add 1-3 words only when they say what the status can't
 - PR: the PR link and a 2-5 word title, or `PR <n>` and the title before it opens. owner: a markdown link to its owner link, as defined at the top. blockers: the PR's `needs you` ids, each linked to its heading. cells hold nothing else; detail goes to memory
-- needs you: only what the user alone can resolve, after you've tried every route. resolved items move into dated resolved history
+- in progress counts running and blocked rows; planned counts waiting rows
+- needs you: only what the user alone can resolve, after you've tried every route, written so the user can act without the run's context. resolved items move into dated resolved history
 - deviations: big decisions by you or the loops that depart from the plan, most important first. small in-loop deviations stay out
 - current restart state: keep the plan location and operative amendments, wave and stack map, every retained owner's id, every unmerged owner's absolute checkout and loop paths, parent branch and last verified base/head, step 4 evidence, outstanding non-PR actions with owners and next steps. include waiting owners and finished owners whose PRs can reopen
 - repeat each action's short slug on its description, owner and next-step lines
