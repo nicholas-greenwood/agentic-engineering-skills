@@ -1,0 +1,5 @@
+interface:
+  display_name: "Mini loop"
+  short_description: "Deliver a PR yourself through cross-harness review rounds and green gates"
+policy:
+  allow_implicit_invocation: false
