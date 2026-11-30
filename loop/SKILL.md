@@ -97,11 +97,12 @@ if skipping step 2, follow [the diff handoff](references/diff.md)
 3. open a PR with the `/pr` skill
 4. pin round `<n>` to the pushed commit: on a clean worktree run `git rev-parse --verify 'HEAD^{commit}' > playground/loops/<loop-name>/round-head`, check `<loop-check> round-start` passes, then leave the worktree untouched until step 7. run reviewers and any validator in parallel (reports go to `handoffs/r<n>-*`):
    - independent review agents with clear chat history: default 1; up to 4 for high-risk changes
-     - read and follow `.agents/skills/ai-code-review-catalog/SKILL.md`, choosing the first different entries under `<reviewers>`
+     - read and follow `.agents/skills/ai-code-review-catalog/SKILL.md`, picking the first lenses under `<reviewers>` and running each cross-harness or native as it says. name cross-harness reports `r<n>-ch-<slug>.md`
+     - if a cross-harness launch fails twice on quota, auth or infra, write the reason and log path to `handoffs/r<n>-ch-waiver.md` and run that lens natively
      - full review in rounds 1 and 2 and every multiple of 10, or after a contract/core-design or base change; diff-only review otherwise
      - end every reviewer prompt with `<dispatch>` for `prompts/reviewer.md`, adding its `<slug>` and the mode, `full` or `diff-only`
      - rounds 1-2: when the diff touches backend code, the broad review prompt also names backend behaviour: races, retries and duplicate runs, record lifecycle, wrong recipient or groupco
-     - rounds 1-2: add a reviewer following `/data-leak-review` only when the diff touches customer data or groupco scoping (tenant scoping, policies, queries over groupco data, outbound recipients)
+     - rounds 1-2: add a cross-harness reviewer following `/data-leak-review` only when the diff touches customer data or groupco scoping (tenant scoping, policies, queries over groupco data, outbound recipients)
      - read-only reviewers return their report as the final response. pass the handoff path to the claude launcher with `--output`, or use a fresh attempt path outside `handoffs/` with codex `--output-last-message`; accept only a non-empty report from a confirmed successful current attempt, then copy the accepted codex attempt to the handoff path. persist native sub-agent final responses to the handoff path yourself. failed or partial output is diagnostic evidence, never a completed review
    - run 1 codex native review agent with the matching mode through `bin/codex-native-review`; local reviewers still carry contract and skip coverage
      - record available verification in `evidence/r<n>-verification.md`: exact commit, commands or CI links, scope and pass/fail/pending status. pending checks may stay pending while review runs
@@ -194,7 +195,7 @@ everything lives in `playground/loops/<loop-name>/`:
   - `comment`: proposed change and why
   - `reason`: reason
   - `source`: handoff or PR comment link(s)
-- `handoffs/` - 1 report per spawned agent per round: `r<n>-worker.md` for the code changes (`r0` for step 2) plus `r<n>-worker-progress.md` for a long batch, `r<n>-<slug>.md` for reviewers, `r<n>-validator.json` for the validator, `r<n>-codex-native/review-*/review.md` (or `waiver.md`) for codex native review, and `r<n>-triage.md` for your dispositions per `<triage-report>`; `r0-triage.md` holds decisions, user answers and waivers from steps 1-2
+- `handoffs/` - 1 report per spawned agent per round: `r<n>-worker.md` for the code changes (`r0` for step 2) plus `r<n>-worker-progress.md` for a long batch, `r<n>-<slug>.md` for reviewers (`r<n>-ch-<slug>.md` for cross-harness ones, or `r<n>-ch-waiver.md`), `r<n>-validator.json` for the validator, `r<n>-codex-native/review-*/review.md` (or `waiver.md`) for codex native review, and `r<n>-triage.md` for your dispositions per `<triage-report>`; `r0-triage.md` holds decisions, user answers and waivers from steps 1-2
 - `evidence/` - screenshots, response dumps, output snippets referenced from reports
 - `helpers/` - full results from `<helpers>`, 1 file or folder per helper
 

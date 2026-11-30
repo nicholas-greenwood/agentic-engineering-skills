@@ -319,6 +319,9 @@ function checkReports(ctx: Context, failures: Failures) {
     (name) => name.startsWith(`r${ctx.round}-`) && name.endsWith('.md') && !/-(worker|worker-progress|triage)\.md$/u.test(name),
   )
   if (reviewers.length === 0) failures.push(`no reviewer report r${ctx.round}-<slug>.md`)
+  else if (!reviewers.some((name) => name.startsWith(`r${ctx.round}-ch-`))) {
+    failures.push(`no cross-harness report r${ctx.round}-ch-<slug>.md or r${ctx.round}-ch-waiver.md`)
+  }
   for (const name of reviewers) readLoopFile(ctx, failures, 'handoffs', name)
 
   const native = `r${ctx.round}-codex-native`

@@ -127,7 +127,7 @@ function pass(round: number, id: string) {
 function reviewedRound() {
   const reviewed = pushAndPin()
   loop('last-reviewed-head', `${reviewed}\n`)
-  loop('handoffs/r1-thermo.md', 'findings: none\n')
+  loop('handoffs/r1-ch-broad.md', 'findings: none\n')
   loop('handoffs/r1-codex-native/review-abc/review.md', 'NO_ISSUES_FOUND\n')
   loop('handoffs/r1-validator.json', JSON.stringify({ assertions: [pass(1, 'VAL-01'), pass(1, 'VAL-02')] }))
   loop('handoffs/r1-triage.md', `# r1 - ${reviewed} - orchestrator: claude\n\nno findings queued\n`)
@@ -139,7 +139,7 @@ function passAll(head: string) {
 }
 
 function roundReports(round: number) {
-  loop(`handoffs/r${round}-thermo.md`, 'findings: none\n')
+  loop(`handoffs/r${round}-ch-broad.md`, 'findings: none\n')
   loop(`handoffs/r${round}-codex-native/review-abc/review.md`, 'NO_ISSUES_FOUND\n')
   loop(`handoffs/r${round}-validator.json`, JSON.stringify({ assertions: [pass(round, 'VAL-01'), pass(round, 'VAL-02')] }))
 }
@@ -521,7 +521,7 @@ describe('round-start', () => {
 
 describe('reports', () => {
   test('requires reviewer, codex native and validator reports covering failed ids', () => {
-    loop('handoffs/r1-thermo.md', 'findings: none\n')
+    loop('handoffs/r1-ch-broad.md', 'findings: none\n')
     loop('handoffs/r1-validator.json', JSON.stringify({ assertions: [{ id: 'VAL-01', status: 'pass' }] }))
     const result = failures('reports').join('\n')
     assert.match(result, /codex-native/u)
@@ -592,7 +592,7 @@ describe('reports', () => {
 
   test('validator ids not in validation.md are named', () => {
     pushAndPin()
-    loop('handoffs/r1-thermo.md', 'findings: none\n')
+    loop('handoffs/r1-ch-broad.md', 'findings: none\n')
     loop('handoffs/r1-codex-native/review-abc/review.md', 'NO_ISSUES_FOUND\n')
     loop('handoffs/r1-validator.json', JSON.stringify({ assertions: [pass(1, 'VAL-1'), pass(1, 'VAL-02')] }))
     assert.match(failures('reports').join('\n'), /validator reported ids not in validation.md: VAL-1/u)
@@ -600,11 +600,20 @@ describe('reports', () => {
 
   test('validator ids are checked against validation.md', () => {
     pushAndPin()
-    loop('handoffs/r1-thermo.md', 'findings: none\n')
+    loop('handoffs/r1-ch-broad.md', 'findings: none\n')
     loop('handoffs/r1-codex-native/review-abc/review.md', 'NO_ISSUES_FOUND\n')
     rmSync(path.join(ctx.loopDir, 'validation-state.json'))
     loop('handoffs/r1-validator.json', JSON.stringify({ assertions: [pass(1, 'VAL-01'), pass(1, 'VAL-02')] }))
     assert.doesNotMatch(failures('reports').join('\n'), /not in validation.md/u)
+  })
+
+  test('every round needs a cross-harness report or its waiver', () => {
+    reviewedRound()
+    rmSync(path.join(ctx.loopDir, 'handoffs/r1-ch-broad.md'))
+    loop('handoffs/r1-thermo.md', 'findings: none\n')
+    assert.match(failures('reports').join('\n'), /no cross-harness report r1-ch-<slug>.md or r1-ch-waiver.md/u)
+    loop('handoffs/r1-ch-waiver.md', 'claude launcher hit quota twice; log: playground/cross-harness/r1.log\n')
+    assert.deepEqual(failures('reports'), [])
   })
 
   test('a no-fix round re-pinned at the same SHA needs its own reports', () => {
@@ -628,7 +637,7 @@ describe('triage', () => {
 
   test('blocked needs a triage disposition; malformed JSON fails clearly', () => {
     const head = pushAndPin()
-    loop('handoffs/r1-thermo.md', 'findings: none\n')
+    loop('handoffs/r1-ch-broad.md', 'findings: none\n')
     loop('handoffs/r1-codex-native/review-abc/review.md', 'NO_ISSUES_FOUND\n')
     loop(
       'handoffs/r1-validator.json',
