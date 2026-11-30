@@ -78,7 +78,7 @@ contributors: <agent thread links>
 - while implementation or PR description edits are still planned, keep links sparse: link only key files with whole-file diffs and use code paths for other references
 - when reasonably confident no further implementation or description edits remain, add line/range links only where they help a specific review point; refresh or simplify affected links if work resumes
 - resolve the intended PR URL from `gh pr create` output or `gh pr view --json url --jq .url`; for an explicitly requested PR, pass its URL/number to `gh pr view` in the commands below
-- take exact repository-relative `filename` values from `gh api --paginate` for `repos/<owner>/<repo>/pulls/<number>/files?per_page=100`; derive the repository and number from the resolved PR URL; use the listed current path for renamed files and listed path for deleted files
+- take exact repository-relative `filename` values from `gh api --paginate` for `repos/<owner>/<repo>/pulls/<number>/files?per_page=100`, quoting the url because zsh fails on an unquoted `?` with "no matches found"; derive the repository and number from the resolved PR URL; use the listed current path for renamed files and listed path for deleted files
 - compare the returned file count with `gh pr view --json changedFiles --jq .changedFiles`; the API caps results at 3,000 files, so treat a count mismatch as an incomplete list; leave referenced paths missing from that list as code paths, report the lookup gap, and generate links only for listed paths
 - generate `<pr-url>/changes#diff-<sha256(path)>` from the path's UTF-8 bytes, without URL-encoding or a trailing newline; replace the sample path below and pass further paths as separate quoted arguments
 
@@ -123,6 +123,7 @@ JS
 ### verification
 
 - show concrete before/after evidence when available: manual checks, smoke tests, API or console output, or measured behaviour
+- for a change with a measurable effect, give before and after numbers even when rough and explain how it may be different from reality
 - report checks actually performed and their observed results; if the before state was not captured, say so when it matters
 - keep unit tests, linting, formatting, type checks, builds, CI, and code review out of this section unless it was the goal of the PR
 - skip this section when there is no manual or smoke-test evidence
