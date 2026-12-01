@@ -14,5 +14,5 @@ read it at the start and about every 30 minutes, and record the reading in the s
 ## pace
 
 - needed rate = (98 - used percent) / hours to the reset. compare it with the rate since your last reading
-- when behind, put the surplus into deeper verification and review of open PRs: stronger proof for every PR, more reviewers for loops, since a mini loop keeps its 1 reviewer. queue only findings worth a PR on a normal run
-- after the reset, continue as a normal run: finish everything started, plus other very high-value work
+- when behind, spend spare capacity on representative comparisons, attempts to disprove the gain and smaller alternatives. then deepen verification and review of the PRs still worth shipping. a mini loop keeps its 1 reviewer
+- queue only findings worth a PR on a normal run. after the reset, reassess in-flight work and finish the changes still worth shipping. use step 4 of [the main skill](../SKILL.md) for work you drop or redirect
