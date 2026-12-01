@@ -14,6 +14,7 @@
 - install targets with mise, verify binary versions, and compare the repo's actual commands/configuration against the old versions
 - gitleaks: staged synthetic secrets fail with redacted output; clean staged content passes
 - typos: misspelled fixtures fail and clean fixtures pass using `typos.toml`
+- entire: `node --test script/git_hooks.test.mjs` passes, and a push with the new version's own git hooks installed over husky still runs `.husky/pre-push` once
 
 ## worker
 
