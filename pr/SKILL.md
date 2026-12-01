@@ -19,6 +19,7 @@ for description-only requests, use the description rules below and leave packagi
 2. package
 
 - create a branch when detached or on `<base>`; stage/commit/push if needed
+- check the final PR title for quantities and use digits by default, e.g. `perf(inbox): cut initial load from 2.4s to 0.8s on 2 pages`
 - run `gh pr create --base <base> --title "<pr title>" --body-file - <<'EOF'` with the body draft as the heredoc; keep file names as code paths until the PR URL exists; stdin needs no body file, so concurrent agents can't collide
 - run `bin/pr-add-contributor` to add your thread to the PR's `contributors:` line
 - after the PR URL exists, generate links using [file links](#file-links) and update it with `gh pr edit <pr-url> --body-file -` using the final body as a quoted heredoc, preserving existing content and contributor links
@@ -37,6 +38,8 @@ notes:
 
 - keep it short and skimmable, using UK english and ASD-STE100 simplified technical english; use the glossaries in `GLOSSARY-MAP.md` for domain terms when needed
 - write 1-3 short summary bullets; combine related points to stay within 3
+- use digits for quantities in PR titles and description prose by default, e.g. `emit 1 warning`. keep number words in established names and code identifiers
+- use `->` for abbreviated before/after comparisons
 - keep prose at most 150 words by default, excluding headings, diagrams, image links, and contributors; small changes need less
 - add detail beyond this only for a material risk, recovery step, or rollout requirement a reviewer needs to decide whether to merge
 - give each fact 1 home; keep implementation detail or unchanged behaviour only when it explains the change, a tradeoff, or rollback
@@ -123,7 +126,8 @@ JS
 ### verification
 
 - show concrete before/after evidence when available: manual checks, smoke tests, API or console output, or measured behaviour
-- for a change with a measurable effect, give before and after numbers even when rough and explain how it may be different from reality
+- for a change with a measurable effect, give before and after numbers, label estimates, and explain how the results may differ from real use
+- for performance changes, report measured before and after elapsed times in s or ms for the same operation under comparable conditions. name the workload and environment, e.g. `local inbox initial load, warm cache: 2.4s -> 0.8s`. if either timing is unavailable, report the evidence on hand and identify the missing timing
 - report checks actually performed and their observed results; if the before state was not captured, say so when it matters
 - keep unit tests, linting, formatting, type checks, builds, CI, and code review out of this section unless it was the goal of the PR
 - skip this section when there is no manual or smoke-test evidence
