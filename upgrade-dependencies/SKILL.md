@@ -5,7 +5,7 @@ argument-hint: "npm|gem|mise [major]"
 disable-model-invocation: true
 ---
 
-you are the orchestrator. worker tasks own the dependency changes and PRs
+you are the orchestrator. worker tasks own the dependency changes and PRs. you own combining their changes for staging and reporting the PRs for review
 
 - task: the worker that owns 1 group. codex: a new thread visible in its desktop app. claude code: a desktop session, or a sub-agent as the fallback, per step 3
 
@@ -46,21 +46,40 @@ modes:
    - wait until every task finishes or needs attention; read each task's full final answer, not the truncated wait output
    - a task that surfaces a product choice is blocked: relay the choice with its context to the user and resume the task with the answer
    - enforce the scope ceiling in `worker.md`: a task growing beyond it is redirected to report the rest as follow-up work
-   - if the user merges a PR mid-run, `develop` now contains it; nothing else changes
+   - account for PRs the user merges mid-run when preparing the combined staging branch
 
    complete when every task has finished its loop or reported its whole group as blocked
 
-5. verify and report
+5. verify the PRs together
+   - when there are no accepted upgrades, go to step 7 and report that staging was skipped
    - cross-check each PR is green, mergeable, targets `develop` directly (no stacks), and stays inside its group and the scope ceiling
-   - combine the open PR heads in group order in `playground/worktrees/combined` created from `origin/develop`; run `bash bin/ensure-environment` there first, then the branch file's checks
-   - a lockfile conflict between 2 ready PRs is expected and cheap: after the earlier PR merges, the later one is rebased onto `develop` by its owning task inside its running loop (or by you when the task is finished) with the branch file's lockfile recipe, then diff-only review. no stacks, no rewriting another task's branch, no chasing `develop` advances that do not conflict. 1 loop per task
-   - list ready PRs, accepted upgrades, and merge order; per PR every non-lockfile change with its reason and every compat setting added; per major PR also the version path, transitive dependencies that moved, call sites changed, and every behaviour change the new major introduces
+   - fetch `develop` and capture the accepted open PR heads. check that the captured base contains the merge commits of accepted PRs already merged. refresh the base and rebuild the combined branch if an accepted PR merged during preparation and its merge commit is missing
+   - create a dedicated `staging/dependency-upgrades-<run-id>` branch from the captured base in `playground/worktrees/combined`. run `bash bin/ensure-environment` there first, combine the captured PR heads in group order, then run the branch file's checks
+   - resolve conflicts on the staging branch and regenerate lockfiles with the branch files' recipes. preserve each PR's accepted versions and keep the PR branches separate from the staging branch
+
+   complete when the accepted changes pass the combined checks and each PR is ready to merge
+
+6. deploy and verify the combined branch on staging
+   - push the verified staging branch and record its full SHA, base SHA and included PR heads. follow `/railway` and check `bin/railway releases -e staging` for a competing deployment. if one is active, leave it alone and report the github link to its branch
+   - deploy the combined branch with `bin/railway deploy -e staging --branch <staging-branch> --hash <full-sha>` unless staging web and worker already run that SHA
+   - wait for both services to complete on the same SHA and run the staging checks in `.agents/skills/watch-deploy/SKILL.md` for the affected workflows. report the staging branch, SHA, deployment IDs, checks and results, and any unverified workflow
+
+   complete when the combined branch has passed staging verification
+
+7. report the result
+   - list the PRs for user review, the proposed merge order, accepted upgrades, and the staging result; per PR every non-lockfile change with its reason and every compat setting added; per major PR also the version path, transitive dependencies that moved, call sites changed, and every behaviour change the new major introduces
    - list blocked upgrades with cause, evidence, workaround, required work, and retry condition, including the dependency that pins a target when that is the cause
    - outside `major` mode, list major-only dependencies as current -> latest major for `$upgrade-dependencies <ecosystem> major`
    - list non-registry-managed packages and transitive-dependency security advisories the workers saw once, as baseline, since no group owns them
    - combine the workers' `cream of the crop` findings as dependency -> item -> where it applies in this codebase; keep the concrete items, do not flatten them into 1 sentence
 
-   complete when every dependency is accounted for and every PR is ready to merge in order
+   complete when every dependency and staging verification result is accounted for
+
+8. merge after user confirmation
+   - merge into `develop` only after the user has reviewed and explicitly approved the PRs to merge. check the current heads and required checks, then merge only the approved PRs in group order
+   - compare the prospective result from current `develop` and the approved PRs with the staged tree. if the result differs, rebuild and verify the combined branch on staging, show the updated result and get confirmation before merging
+   - if an earlier merge causes a conflict, the owning task rebases the later PR onto `develop` inside its running loop, or you can rebase it after the task finishes. regenerate lockfiles with the branch file's recipe and check that the resulting tree still matches staging. keep the PRs independent and rebase only when they conflict
+   - deploy `develop` after merging only when the user separately requests it
 
 ## version ceilings
 
