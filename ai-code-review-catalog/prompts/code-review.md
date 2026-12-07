@@ -15,7 +15,6 @@ report a finding when it qualifies on at least 1 axis and meets the shared repor
 - `AGENTS.md`
 - `.agents/skills/frontend/SKILL.md`
 - `.agents/skills/backend/SKILL.md`
-- `docs/code-style.md`
 
 </source_of_truth>
 
