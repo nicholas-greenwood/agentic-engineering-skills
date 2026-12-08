@@ -13,12 +13,12 @@ if you read this file through a tool or another agent's prompt rather than a ski
 - owner link: where the owner's chat opens with 1 click. codex: `https://nicholas-greenwood.github.io/agent-deeplink/#codex/<threadId>` once worktree setup resolves the `threadId`; chat views don't open bare `codex://` links. claude code: `https://nicholas-greenwood.github.io/agent-deeplink/#claude/local_<uuid>`, the full `local_…` session id that `start_session` returns; the desktop app's file pane doesn't open bare `claude://` links. a sub-agent has no chat link, so link its loop dir and keep its agent id in memory
 - finished: a PR whose loop or mini loop has finished with every goal met, whose CI is green apart from failures that run recorded as unrelated per its skill, and whose branch merges cleanly into `origin/develop` (`git fetch origin develop`, then `git merge-tree --write-tree origin/develop <branch>`). a stack is finished when all its PRs are
 - dispatchable: a root PR, or a stacked PR whose parent PR has finished
-- merge unit: 1 PR, a whole stack, or the bottom part of a stack that the user can merge and deploy now without waiting for the rest. every PR in it is finished, its bottom PR targets `develop`, no open `needs you` item touches it and no running owner is changing it, it works in prod without the PRs above it, and the remaining plan is unlikely to change it. judge the last 2 from the plan and the diffs; a part the remaining plan revisits isn't a unit yet
+- merge unit: 1 PR, a whole stack, or the bottom part of a stack that the user can merge and deploy now without waiting for the rest. every PR in it is finished, its bottom PR targets `develop`, no open `needs you` item touches it and no running owner is changing it, it works in prod without the PRs above it, and the remaining plan is unlikely to change it. judge the last 2 from the plan and the diffs; a part the remaining plan revisits isn't a unit yet, and neither is one whose diff touches migrations, release tooling, lockfiles or auth before the current staging proof in [step 5](#5-finish) passes
 
 ## 1. map
 
 - group independent PRs into parallel waves and stack each dependency behind its parent. take the dependencies from the plan; re-stack only when a real conflict shows up
-- a branch has exactly 1 parent, and a PR needs every PR it depends on in its history before dispatch. for a PR that depends on 2 others, stack 1 of them on the other and branch from the top, or wait until 1 has merged into `develop` and branch from the other. never merge a 2nd parent into its branch
+- a branch has exactly 1 parent, and a PR needs every PR it depends on in its history before dispatch. for a PR that depends on 2 others, stack them and branch from the top, or branch from 1 once the other has merged into `develop`, unless the staging proof gates that merge. never merge a 2nd parent into its branch
 - if the rollout requires some actions beyond the PRs, decide who's going to do them: you, the owners of the relevant PRs, or (if it can only be done by the user) the user
 - create the status file and send the start line per [updates](#updates)
 - complete when every PR belongs to a wave, every dependent PR has a parent, every action beyond the PRs is assigned to the appropriate party, and the status file records all of it
@@ -46,7 +46,7 @@ complete when every dispatchable PR has 1 working owner, and every gated PR has 
   - a standalone PR merges with `gh pr merge <PR> --squash`; a stack, or its bottom part, with `gh stack merge <its top PR> --squash --yes`
   - after any merge, github retargets and rebases the PRs above the merged ones, with unchanged content. when a refresh finds a merge, tell the owner of each PR above it, running or finished: "github rebased your branch: refetch it per the stacked-PR rules in /loop and carry on; this isn't a follow-up"
   - when an unmerged PR's head moves under PRs stacked on it, tell the owner directly above to rebase onto it, and each higher owner only after the one below reports its new head
-- re-judge `ready to merge` whenever a PR finishes, merges or reopens, or the plan changes
+- re-judge `ready to merge` whenever a PR finishes, merges or reopens, the staging proof passes, or the plan changes
 - answer an owner's question yourself when the plan settles it, and record it under `deviations` when the answer departs from the plan. otherwise spawn a [helper](#helpers) when the answer may already be in the code or data; only a question nothing settles goes to `needs you`
 - when an owner reports, check its block against the PR's head, base and CI before marking the PR finished. before adding a merge unit to `ready to merge`, re-check every PR in it the same way. a loop that stopped with goals unmet is a blocker. carry big departures from the plan in its `changes vs request` into `deviations`
 - let each owner cook; message an owner only to correct off-rails work, unblock it, or pass on the user's answer to its `needs you` item; don't encourage too much back-and-forth between owners
@@ -63,7 +63,8 @@ complete when every planned PR has a retained owner and every loop or mini loop 
 ## 5. finish
 
 - re-check each open PR's head, base and CI against the status file, then its merge into a freshly fetched `origin/develop`. an open PR whose head or base moved after it finished, or that no longer merges cleanly, goes back to its owner, along with every open PR stacked on it. a move that only rebased its commits, with every commit `=` in `git range-diff`, keeps it finished. `merged` is terminal
-- set line 1 to `DONE` once every loop or mini loop has finished, step 4 has passed on the current `origin/develop` and every open PR's current head, or was skipped, and every action beyond the PRs is done
+- staging proof, when any PR's diff touches migrations, release tooling, lockfiles or auth, once per run and again only after a PR changes those paths: follow the orchestrated run section of `.agents/skills/loop/references/staging.md`. done once current restart state holds its record
+- set line 1 to `DONE` once every loop or mini loop has finished, step 4 has passed on the current `origin/develop` and every open PR's current head, or was skipped, the staging proof has passed or doesn't apply, and every action beyond the PRs is done
 - send the final report per [updates](#updates)
 - complete after the message is sent and every owner remains reachable for follow-up
 
