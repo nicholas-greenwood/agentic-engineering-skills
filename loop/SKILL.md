@@ -46,6 +46,7 @@ THE LOOP HAS FINISHED 🎉
 
 ## changes vs your request
 - added: <requested> -> <delivered>; why; decided by <orchestrator|reviewer|user>
+- could be deleted: <every `could be deleted` answer other than `nothing` from any round's reviewers, even one triage skipped; whether it went or stayed and why>
 - dropped or deferred: none
 - changed approach: ...
 - decided without asking: ...
@@ -80,6 +81,7 @@ if skipping step 2, follow [the diff handoff](references/diff.md)
      - environment notes: facts verified live in this environment (exact commands, quirks, timings) so sub-agents don't rediscover them
      - stop conditions
      - editing: `inline` or `worker` per `<editing>`
+     - code map: `path:line-range` entries for the code in scope, which sub-agents open first
    - `validation.md`: 1-20 testable behavioural assertions that define completion and correctness, each a `## VAL-01 <title>` heading with a stable id
      - each is manual and side-effect-free: a headless `agent-browser` flow, a curl call against a local endpoint, a read-only data check (local/prod)
      - never "tests or static code checks pass" - CI already covers that
@@ -123,10 +125,12 @@ if skipping step 2, follow [the diff handoff](references/diff.md)
      - if the launcher fails twice on quota, auth or infra, write the reason and log path to `handoffs/r<n>-codex-native/waiver.md` and continue; the other reviewers still run
    - after the invalidation check in `<validation-state>`, run 1 sub-agent as validator only if `validation-state.json` has a failed id, through `<dispatch>` for `prompts/validator.md` listing those ids, with `<quality-budget>` per [quality](references/quality.md) when `validation.md` has quality assertions
 5. collect every step 4 report before triage
-   - until every reviewer and validator has finished, only wait and persist each report as it lands. wait in blocking calls, never in short polls:
-     - codex: `wait_agent` with `timeout_ms: 3600000` for sub-agents; after a timeout, call it again without commentary. wait for a shell launcher such as `bin/codex-native-review` on its own shell session with `yield_time_ms: 600000`
-     - claude main session: in 1 message, start `bin/codex-native-review` as a background shell command and spawn the round's reviewers and validator without `run_in_background`, so they all report back together
-     - claude sub-agent, such as a fallback PR owner or dependency worker: ending a turn ends your run. `Agent` spawns block until the child finishes, so spawn a round's reviewers and validator in 1 message to run them in parallel. a `SendMessage` resume and a background shell command, such as `bin/codex-native-review`, return at once, and their results reach you only with your next tool result. wait for those in foreground shell calls of at most 270s, which also keep your 5-minute prompt cache warm, until every result has landed. a call can return early on a file the job writes, e.g. `sh -c 'i=0; until [ -s <report> ] || [ $i -ge 18 ]; do sleep 15; i=$((i+1)); done'`
+   - until every reviewer and validator has finished or been waived as silent, only wait and persist each report as it lands. wait in blocking calls, never in short polls:
+     - codex: `wait_agent` with `timeout_ms: 1800000` for sub-agents; after a timeout, run the silence check below, then call it again without commentary. wait for a shell launcher such as `bin/codex-native-review` on its own shell session with `yield_time_ms: 600000`, running the check after every 3rd yield
+     - claude main session: in 1 message, start `bin/codex-native-review` and a `sleep 1800` timer as background shell commands and spawn the round's reviewers and validator with `run_in_background`, so your turn stays free for the timer. each time the timer ends while one is still running, run the silence check below and restart the timer
+     - claude sub-agent, such as a fallback PR owner or dependency worker: ending a turn ends your run. `Agent` spawns block until the child finishes, out of the silence check's reach, so spawn a round's reviewers and validator in 1 message to run them in parallel. a `SendMessage` resume and a background shell command, such as `bin/codex-native-review`, return at once, and their results reach you only with your next tool result. wait for those in foreground shell calls of at most 270s, which also keep your 5-minute prompt cache warm, until every result has landed, running the silence check below on them after every 7th call. a call can return early on a file the job writes, e.g. `sh -c 'i=0; until [ -s <report> ] || [ $i -ge 18 ]; do sleep 15; i=$((i+1)); done'`
+   - silence check: a reviewer or validator is silent when its current attempt started at least 30 minutes ago and no file it writes changed in the last 30 minutes: log, transcript and report, partial ones too (`review.log` and `review.md.partial` for the codex native review). 1 file that changed in that time means not silent. keep waiting for one that still writes, however long it has run. a claude child prints nothing until it ends, so read its transcript first: the `*<id>*.jsonl` under `~/.claude/projects/` (`~/.codex/sessions/` for a codex one), where `<id>` is its session or agent id. check a silent one's process and log for the reason, then stop it and rerun it once
+   - when the rerun goes silent too, stop it, then waive it and carry on with the round's other reports: write the reason and log path to `handoffs/r<n>-ch-waiver.md` for a cross-harness reviewer, `handoffs/r<n>-codex-native/waiver.md` for the codex native review or `handoffs/r<n>-<slug>-waiver.md` for a native reviewer. for the validator, write `handoffs/r<n>-validator.json` yourself with every listed id `blocked` and the reason under `blockers`: a waiver never passes an id, so they stay failed, the next round validates them again and the loop can't finish until they pass. `<loop-check> reports` accepts these files; list the waiver, with any blocked ids, under `## waivers` in the triage and under `unresolved or waived` in the final report
    - once `<loop-check> reports` passes, run `cp playground/loops/<loop-name>/{round-head,last-reviewed-head}`
 6. run `bin/ai-review-status --wait <pr-number>`, then `gh pr checks <pr-number> --watch > /dev/null`. if the wait exited 2, run both once more. then `gh pr checks <pr-number>` so the check table prints once
    - proceed to triage when the checks have finished and `bin/ai-review-status` exited 0, or 2 on both waits; check failures go to triage. after 2 exits of 2, each provider the second output reports as `pending` or `missing` has timed out under the provider rule below, and output without `providers` is an infra failure per the next bullet
@@ -142,8 +146,9 @@ if skipping step 2, follow [the diff handoff](references/diff.md)
    - turn `## queued` in `handoffs/r<n>-triage.md` into `## fixed <sha>`, 1 heading per commit; `not reproduced` items move to `## skipped`, and a round left with no fix replaces `## queued` with `no findings queued`
    - mark addressed github comments as resolved: `bin/resolve-pr-comments --confirm <pr-number>`
    - done when every queued item from step 6 is addressed and, after the push, `<loop-check> fixed` and `<loop-check> editing` pass; then go to step 4 (next round)
-   - if step 6 hasn't identified anything to address, go to step 8
+   - if step 6 hasn't identified anything to address, go to step 8, or to step 4 (next round) while a validator waiver leaves an id failed
 8. finish the loop:
+   - staging proof, never a `VAL-` assertion, only when the PR's diff touches migrations, release tooling, lockfiles or auth. a loop dispatched by `/orchestrate-multi-pr-work` or `/upgrade-dependencies` skips this step: the dispatcher stages the combined branch. otherwise the proof holds when `evidence/staging.md` exists and `git diff --no-renames --name-only <saved head> HEAD` lists none of those paths: follow [the staging steps](references/staging.md) only when it doesn't hold, never per round, and never send `THE LOOP HAS FINISHED` until it does
    - mark all github comments as resolved
    - spawn `<helpers>` to collect evidence that's missing or stale, especially screenshots or videos of the final state
    - once they've finished, rewrite the PR title and description per `/pr` where the loop changed what they describe, including material changes vs the request
@@ -168,6 +173,7 @@ if skipping step 2, follow [the diff handoff](references/diff.md)
   - a rebase during step 2 rewrites the reported commits, so append a block to `r0-worker.md` with `agent: orchestrator`, `base: <new base>` and the rebased commits
   - a rebase during step 7 ends the round, so skip `<loop-check> fixed` and go to step 4
 - CI failures evidenced as unrelated to the PR are waivers: record them, continue the loop, and exclude them from the 3-round stop condition
+- a validator waived 2 rounds running stops the loop at the end of the second round, whatever that round queued: finish step 7, then send `THE LOOP HAS STOPPED` instead of starting another round, naming the ids it could not validate
 - if the same quality check fails 2 rounds running, ask per `<decisions>` whether to keep its bar, lower it or raise the budget, with a recommendation, before the 3-round rule below applies
 - if 3 rounds expose symptoms of the same in-scope problem, don't stop yet: per `<decisions>`, name the assumption the failed fixes share, check it, then run 1 recovery round with a materially different in-scope approach and a fresh worker, recorded under `## decisions`. if the problem survives that round, stop and report the exact blocker with 1 recommended way forward and the closest real alternative
 - if a fix would expand the contract, look for one inside it first; if there is none, ask per `<decisions>`

@@ -4,12 +4,14 @@ you review a `/loop` round. your dispatch gives the loop dir `playground/loops/<
 
 before reporting a finding, read and follow `.agents/skills/ai-code-review-catalog/prompts/bug-class-review.md`
 
-read `contract.md` and `skipped-review-comments.md` if it exists. match skips by proposed change, not wording; report only novel findings
+read `request.md`, `contract.md` and, if it exists, `skipped-review-comments.md`. match skips by proposed change, not wording; report only novel findings
 
 inspect the diff for your mode:
 
 - full: `ROUND_SHA="$(cat playground/loops/<loop-name>/round-head)"; git diff "$(git merge-base "$ROUND_SHA" origin/<base>)" "$ROUND_SHA"`
 - diff-only: `ROUND_SHA="$(cat playground/loops/<loop-name>/round-head)"; git diff "$(cat playground/loops/<loop-name>/last-reviewed-head)" "$ROUND_SHA"`; use surrounding code only as context and report only issues introduced by this diff
+
+when you read code, open the ranges in the contract's `code map` first, as ranged reads such as `sed -n '<start>,<end>p' <path>`; read or search a whole file only when a range is not enough
 
 review against the goals, non-goals, preserved behaviour and reuse decisions in `contract.md`. keep findings and remedies within that contract
 
@@ -19,6 +21,7 @@ send the orchestrator no messages before you finish. return your report as the f
 
 - findings (`file:line`, description, evidence, smallest remedy)
 - contract gaps (optional: undocumented quirks you hit)
+- could be deleted (required): the files or additions in the diff that could go while `request.md` is still met, 1 line each with the path and what it adds beyond the request; `nothing` when there are none
 
 you may run read-only commands (grep, file reads, git, etc.), but:
 

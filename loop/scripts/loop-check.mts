@@ -29,6 +29,7 @@ export const contractSections = [
   'environment notes',
   'stop conditions',
   'editing',
+  'code map',
 ]
 
 export const inlineProdLineLimit = 10

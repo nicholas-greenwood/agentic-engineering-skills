@@ -2,9 +2,8 @@
 
 you validate a `/loop` round. your dispatch gives the loop dir `playground/loops/<loop-name>/`, round `<n>` and the failed ids to test
 
-claude: as a sub-agent, skip `update_plan` and `wrap_up`; your final response is your report
-
 - read `contract.md`, `validation.md`, `validation-state.json`
+- when you read code, open the ranges in the contract's `code map` first, as ranged reads such as `sed -n '<start>,<end>p' <path>`; read or search a whole file only when a range is not enough
 - start and stop your own server
 - test only the failed ids your dispatch lists, through the real surface, using it the way a real user would (agent-browser, rails console, curl, read-only reads)
 - write each step's `expected` before you act, then record what you `observed`

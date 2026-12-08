@@ -267,6 +267,11 @@ describe('docs', () => {
     assert.ok(result.some((failure) => failure.includes('VAL-01 is passed without a commit')))
   })
 
+  test('a contract without a code map fails on that section alone', () => {
+    loop('contract.md', contract().replace('\n\n## code map\nn/a', ''))
+    assert.deepEqual(failures('docs'), ['contract.md is missing section "code map" (mark it n/a if unused)'])
+  })
+
   test('reports a null state entry instead of throwing', () => {
     loop('validation-state.json', JSON.stringify({ 'VAL-01': null, 'VAL-02': { status: 'failed', commit: null } }))
     assert.match(failures('docs').join('\n'), /VAL-01 must be an object/u)
