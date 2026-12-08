@@ -17,6 +17,7 @@ if you read this file through a tool or another agent's prompt rather than a ski
 
 ## 1. map
 
+- before anything else, read and follow `.agents/skills/get-latest/SKILL.md` in your checkout, without its push
 - group independent PRs into parallel waves and stack each dependency behind its parent. take the dependencies from the plan; re-stack only when a real conflict shows up
 - a branch has exactly 1 parent, and a PR needs every PR it depends on in its history before dispatch. for a PR that depends on 2 others, stack them and branch from the top, or branch from 1 once the other has merged into `develop`, unless the staging proof gates that merge. never merge a 2nd parent into its branch
 - if the rollout requires some actions beyond the PRs, decide who's going to do them: you, the owners of the relevant PRs, or (if it can only be done by the user) the user
