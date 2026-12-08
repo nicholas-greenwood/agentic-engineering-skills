@@ -21,6 +21,7 @@ for description-only requests, use the description rules below and leave packagi
 - create a branch when detached or on `<base>`; stage/commit/push if needed
 - check the final PR title for quantities and use digits by default, e.g. `perf(inbox): cut initial load from 2.4s to 0.8s on 2 pages`
 - run `gh pr create --base <base> --title "<pr title>" --body-file - <<'EOF'` with the body draft as the heredoc; keep file names as code paths until the PR URL exists; stdin needs no body file, so concurrent agents can't collide
+- stacked PR: link it right after it opens with `gh stack link <bottom PR> ... <new PR>`, PR numbers bottom to top. stacks are linear: skip it when a PR under yours already has a linked PR on top that is not in your chain
 - run `bin/pr-add-contributor` to add your thread to the PR's `contributors:` line
 - after the PR URL exists, generate links using [file links](#file-links) and update it with `gh pr edit <pr-url> --body-file -` using the final body as a quoted heredoc, preserving existing content and contributor links
 - complete when every published file/line link is generated per [file links](#file-links); return the PR URL
@@ -30,7 +31,7 @@ notes:
 - use `/git` and `/repo-writing-style` skills
 - if pre-commit or pre-push hooks fail, fix
 - preserve third-party PR description content and existing contributor links when updating a body
-- don't add labels, except `skip-backend-stress` when backend changes do not affect concurrency, async work, retries, locks, or test synchronisation; otherwise remove it
+- don't add labels, except `skip-backend-stress` (`gh pr edit <pr-url> --add-label skip-backend-stress`) when backend changes do not affect concurrency, async work, retries, locks, or test synchronisation; otherwise remove it
 - invoking this skill to open a PR (directly or through another skill), or saying something like "open a PR", grants permission to push and open that PR
 - commit and push authority ends when this PR flow completes; later requests need new permission
 
@@ -49,6 +50,7 @@ notes:
 - choose changed-file links using [file links](#file-links); prefer whole-file diff links for an overview and line/range links for a specific review point
 - keep review links inside the PR; show unchanged files as code paths, and refresh affected links after file renames or line changes
 - `- db migrations:` text must be present - checked by ci
+- a diff that touches a non-test, non-story `.tsx` file under `app/javascript` needs an uploaded visual or, when nothing a user sees changes, the text `no visual change` - checked by ci
 
 use this body shape, omitting optional sections and replacing all placeholders:
 
