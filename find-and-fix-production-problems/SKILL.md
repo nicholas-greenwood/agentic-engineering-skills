@@ -14,7 +14,7 @@ order areas, and findings within an area, by blast radius first: a wrong recipie
 
 ## models
 
-- PR writers: `claude-opus-5-5` with high effort in claude code, `gpt-6.2-sol` with high reasoning in codex. set the model and effort in every writer dispatch
+- PR writers: `claude-opus-5-5` with high effort in claude code, `gpt-6.3-astra` with high reasoning in codex. set the model and effort in every writer dispatch
 - every other sub-agent: pick the model by the job: cheaper than yours for simple read-only work such as sweeps and lookups, your own for confirming a finding or diagnosing a cause
 
 ## steps
