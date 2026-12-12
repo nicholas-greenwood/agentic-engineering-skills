@@ -48,7 +48,7 @@ for standalone reviews that use the shared reporting bar, supply it from `.githu
 
 | harness     | model                       | reasoning                   |
 | ----------- | --------------------------- | --------------------------- |
-| codex       | gpt-6.2-sol                 | high                       |
+| codex       | gpt-6.3-astra               | high                       |
 | claude code | claude-opus-5-5              | high                        |
 | other       | what the harness recommends | what the harness recommends |
 
