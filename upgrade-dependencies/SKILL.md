@@ -16,6 +16,11 @@ modes:
 - default: non-major moves only. a dependency whose only newer stable releases are new majors is major-only: reported, never dispatched
 - `major` in the prompt: major-only dependencies only, each in a task of its own; non-major moves are out of scope
 
+0. reuse earlier upgrade research
+   - follow [`history.md`](history.md) to find the user's previous runs in both codex and claude code. carry relevant version constraints, failed attempts, verification commands, and retry conditions into inventory and worker prompts
+
+   complete when both histories have been checked or their availability recorded, and relevant leads have a package and source locator
+
 1. inventory direct dependencies
    - inspect the manifests and lockfile per the branch file without changing files
    - the desired version is the newest stable release the mode and the version ceilings below allow, whether or not the current constraint allows it
@@ -32,7 +37,7 @@ modes:
 
 3. dispatch each non-empty group
    - create 1 task per group in its own worktree; this skill is the authorisation to spawn them
-   - codex: `create_thread` with a worktree environment, `gpt-6.2-sol` with high reasoning. `clientThreadId` means setup is queued and completes dispatch; retain it and resolve the task when setup finishes, with no retry or fallback for that group
+   - codex: `create_thread` with a worktree environment, `gpt-6.3-astra` with high reasoning. `clientThreadId` means setup is queued and completes dispatch; retain it and resolve the task when setup finishes, with no retry or fallback for that group
    - claude code: read and follow `.agents/skills/claude-parallel-writers/SKILL.md` with 1 writer per group. its fallback order replaces the retry and blocking rule below: a group blocks only after every fallback fails
    - retain the task for follow-up requests
    - after a creation error, reconcile the task list, `git worktree list`, branches, and PRs. retry once only after a definitive failure that left no task, PR, commits, or worktree or branch besides the one you created for the dispatch, which the retry reuses; any other failure, a failed retry, or an unknown outcome blocks the group
@@ -54,7 +59,7 @@ modes:
    - when there are no accepted upgrades, go to step 7 and report that staging was skipped
    - cross-check each PR is green, mergeable, targets `develop` directly (no stacks), and stays inside its group and the scope ceiling
    - fetch `develop` and capture the accepted open PR heads. check that the captured base contains the merge commits of accepted PRs already merged. refresh the base and rebuild the combined branch if an accepted PR merged during preparation and its merge commit is missing
-   - create a dedicated `staging/dependency-upgrades-<run-id>` branch from the captured base in `playground/worktrees/combined`. run `bash bin/ensure-environment` there first, combine the captured PR heads in group order, then run the branch file's checks
+   - create a dedicated `staging-dependency-upgrades-<run-id>` branch from the captured base in `playground/worktrees/combined`. run `bash bin/ensure-environment` there first, combine the captured PR heads in group order, then run the branch file's checks
    - resolve conflicts on the staging branch and regenerate lockfiles with the branch files' recipes. preserve each PR's accepted versions and keep the PR branches separate from the staging branch
 
    complete when the accepted changes pass the combined checks and each PR is ready to merge
