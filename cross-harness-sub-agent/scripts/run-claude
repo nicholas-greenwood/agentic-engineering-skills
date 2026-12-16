@@ -18,7 +18,7 @@ workspace=""
 prompt_file=""
 session_id=""
 resume_id=""
-model="claude-opus-5-5"
+model="opus"
 effort="high"
 report_file=""
 
