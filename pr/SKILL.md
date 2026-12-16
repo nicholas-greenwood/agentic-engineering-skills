@@ -9,37 +9,25 @@ for description-only requests, use the description rules below and leave packagi
 
 ## workflow
 
-1. inspect once
-
-- in 1 tool call, run `git status --short --branch`, `git log --oneline origin/<base>..HEAD`, `git diff --stat origin/<base>...HEAD`, and `git diff --stat HEAD`
-- use the actual diff and task evidence to describe the final change
-- treat the working tree as intended; reuse the latest passing verification while its diff is unchanged
-- complete when the branch action, commit message, PR title, and PR body draft are decided
-
-2. package
-
-- create a branch when detached or on `<base>`; stage/commit/push if needed
-- check the final PR title for quantities and use digits by default, e.g. `perf(inbox): cut initial load from 2.4s to 0.8s on 2 pages`
-- run `gh pr create --base <base> --title "<pr title>" --body-file - <<'EOF'` with the body draft as the heredoc; keep file names as code paths until the PR URL exists; stdin needs no body file, so concurrent agents can't collide
-- stacked PR: link it right after it opens with `gh stack link <bottom PR> ... <new PR>`, PR numbers bottom to top. stacks are linear: skip it when a PR under yours already has a linked PR on top that is not in your chain
-- run `bin/pr-add-contributor` to add your thread to the PR's `contributors:` line
-- after the PR URL exists, generate links using [file links](#file-links) and update it with `gh pr edit <pr-url> --body-file -` using the final body as a quoted heredoc, preserving existing content and contributor links
-- complete when every published file/line link is generated per [file links](#file-links); return the PR URL
-
-notes:
-
-- use `/git` and `/repo-writing-style` skills
-- if pre-commit or pre-push hooks fail, fix
-- preserve third-party PR description content and existing contributor links when updating a body
-- don't add labels, except `skip-backend-stress` (`gh pr edit <pr-url> --add-label skip-backend-stress`) when backend changes do not affect concurrency, async work, retries, locks, or test synchronisation; otherwise remove it
-- invoking this skill to open a PR (directly or through another skill), or saying something like "open a PR", grants permission to push and open that PR
-- commit and push authority ends when this PR flow completes; later requests need new permission
+- inspect branch status, commits, changed files and the uncommitted diff against the intended base
+- follow `/git` and `/repo-writing-style`. use passing evidence only while the verified diff is unchanged
+- when opening a PR, branch off the base if detached or on it. commit and push the intended changes
+- opening a PR authorises that push and publication only for this flow
+- create with `gh pr create --base <base> --title "<title>" --body-file -` and a quoted heredoc
+- for stacks, use `gh stack link <bottom PR> ... <new PR>` immediately after creation
+  skip linking when the parent already has a child outside this linear chain
+- add your thread with `bin/pr-add-contributor`
+- once the URL exists, add [file links](file-links.md) with `gh pr edit <pr-url> --body-file -`
+- preserve others' text and contributor links. return the PR URL
+- the only label to add is `skip-backend-stress` when backend changes leave concurrency, async work, retries, locks and test synchronisation unaffected.
+  remove it otherwise
 
 ## description
 
 - keep it short and skimmable, using UK english and ASD-STE100 simplified technical english; use the glossaries in `GLOSSARY-MAP.md` for domain terms when needed
 - write 1-3 short summary bullets; combine related points to stay within 3
-- use digits for quantities in PR titles and description prose by default, e.g. `emit 1 warning`. keep number words in established names and code identifiers
+- use digits for quantities in PR titles and description prose by default, e.g. `emit 1 warning`.
+  keep number words in established names and code identifiers
 - use `->` for abbreviated before/after comparisons
 - keep prose at most 150 words by default, excluding headings, diagrams, image links, and contributors; small changes need less
 - add detail beyond this only for a material risk, recovery step, or rollout requirement a reviewer needs to decide whether to merge
@@ -47,9 +35,8 @@ notes:
 - describe the final diff for a reviewer without the chat history
 - when there is a linear ticket, put 1 standalone markdown link labelled with its ticket ID above the final `contributors:` line; omit it when there is no ticket
 - link to the ticket only, omit per-ticket PR numbering or attribution such as `PR 4/4 of` and stacked PR links
-- choose changed-file links using [file links](#file-links); prefer whole-file diff links for an overview and line/range links for a specific review point
+- choose changed-file links using [file links](file-links.md); prefer whole-file diff links for an overview and line/range links for a specific review point
 - keep review links inside the PR; show unchanged files as code paths, and refresh affected links after file renames or line changes
-- `- db migrations:` text must be present - checked by ci
 - a diff that touches a non-test, non-story `.tsx` file under `app/javascript` needs an uploaded visual or, when nothing a user sees changes, the text `no visual change` - checked by ci
 
 use this body shape, omitting optional sections and replacing all placeholders:
@@ -78,29 +65,6 @@ visual verification:
 contributors: <agent thread links>
 ```
 
-### file links
-
-- while implementation or PR description edits are still planned, keep links sparse: link only key files with whole-file diffs and use code paths for other references
-- when reasonably confident no further implementation or description edits remain, add line/range links only where they help a specific review point; refresh or simplify affected links if work resumes
-- resolve the intended PR URL from `gh pr create` output or `gh pr view --json url --jq .url`; for an explicitly requested PR, pass its URL/number to `gh pr view` in the commands below
-- take exact repository-relative `filename` values from `gh api --paginate` for `repos/<owner>/<repo>/pulls/<number>/files?per_page=100`, quoting the url because zsh fails on an unquoted `?` with "no matches found"; derive the repository and number from the resolved PR URL; use the listed current path for renamed files and listed path for deleted files
-- compare the returned file count with `gh pr view --json changedFiles --jq .changedFiles`; the API caps results at 3,000 files, so treat a count mismatch as an incomplete list; leave referenced paths missing from that list as code paths, report the lookup gap, and generate links only for listed paths
-- generate `<pr-url>/changes#diff-<sha256(path)>` from the path's UTF-8 bytes, without URL-encoding or a trailing newline; replace the sample path below and pass further paths as separate quoted arguments
-
-```bash
-pr_url=$(gh pr view --json url --jq .url)
-node - "$pr_url" 'path/to/changed-file.ts' <<'JS'
-const { createHash } = require('node:crypto');
-const [prUrl, ...paths] = process.argv.slice(2);
-for (const path of paths) {
-  const fileId = createHash('sha256').update(path, 'utf8').digest('hex');
-  console.log(`${path}\t${prUrl}/changes#diff-${fileId}`);
-}
-JS
-```
-
-- for line links, append `L<line>` for the old side or `R<line>` for the new side; for ranges, append `L<start>-L<end>` or `R<start>-R<end>`, using actual PR diff line numbers
-
 ### why and what changed
 
 - start with why, then the concrete change in behaviour
@@ -111,7 +75,8 @@ JS
 
 - always state the door and actual blast radius; a small diff can affect every tenant
 - use `2-way` when reverting the code restores the previous behaviour without data repair or undoing external effects
-- use `1-way` for destructive data changes or hard-to-reverse effects; state the recovery needed, even if code can be reverted
+- use `1-way` for destructive data changes
+  or hard-to-reverse effects; state the recovery needed, even if code can be reverted
 - use `unknown` when reversibility is unresolved, and name the missing evidence
 - name the affected surface, users/tenants, or consumers rather than a vague size label
 - include material remaining risks as `high`, `medium`, or `low`, highest first; state the failure and why it was not verified
@@ -129,7 +94,10 @@ JS
 
 - show concrete before/after evidence when available: manual checks, smoke tests, API or console output, or measured behaviour
 - for a change with a measurable effect, give before and after numbers, label estimates, and explain how the results may differ from real use
-- for performance changes, report measured before and after elapsed times in s or ms for the same operation under comparable conditions. name the workload and environment, e.g. `local inbox initial load, warm cache: 2.4s -> 0.8s`. if either timing is unavailable, report the evidence on hand and identify the missing timing
+- for performance changes, capture the baseline before editing or measure the base revision separately.
+  repeat the same operation under comparable conditions, e.g. `local inbox initial load, warm cache: 2.4s -> 0.8s`.
+  CI requires a measured pair for same-repo, non-bot `perf:` PRs.
+  if measurement is blocked, report the gap and leave the check unresolved
 - report checks actually performed and their observed results; if the before state was not captured, say so when it matters
 - keep unit tests, linting, formatting, type checks, builds, CI, and code review out of this section unless it was the goal of the PR
 - skip this section when there is no manual or smoke-test evidence
@@ -148,16 +116,3 @@ JS
 - if a before capture is unavailable, label the available visual accurately and explain the gap briefly
 - skip this section when there are no visuals
 - to save time, you can use a sub-agent for capture
-
-### small PR example
-
-```markdown
-why and what changed:
-- make file references open the review diff with before/after context and comment controls
-- try the [demo file](https://github.com/meridian-labs/ops-console/pull/33042/changes#diff-b09335cb9e6aceea717e1b0e194589238d6c7af4973b68d9613b627ce07f928d) or [line 9](https://github.com/meridian-labs/ops-console/pull/33042/changes#diff-b09335cb9e6aceea717e1b0e194589238d6c7af4973b68d9613b627ce07f928dR9)
-
-merge danger:
-- door: 2-way, revert
-- db migrations: none
-- blast radius: PR descriptions and reviewer navigation
-```
