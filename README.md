@@ -18,10 +18,6 @@ some of the more reusable agent skills from my engineering setup that are not ti
       <td>1 loop or mini loop per pr across a multi-pr plan. handles stacked and parallel prs, with progress, blockers, decisions and what's ready to merge in 1 status file</td>
     </tr>
     <tr>
-      <td><a href="model-routing/SKILL.md"><code>model-routing</code></a></td>
-      <td>choose a model and reasoning effort for each task, including work you delegate</td>
-    </tr>
-    <tr>
       <td><a href="cross-harness-sub-agent/SKILL.md"><code>cross-harness-sub-agent</code></a></td>
       <td>hand tasks between codex and claude code</td>
     </tr>
@@ -80,6 +76,10 @@ some of the more reusable agent skills from my engineering setup that are not ti
     <tr>
       <td><a href="writing-skills/SKILL.md"><code>writing-skills</code></a></td>
       <td>rules for writing skills</td>
+    </tr>
+    <tr>
+      <td><a href="model-routing/SKILL.md"><code>model-routing</code></a></td>
+      <td>choose a model and reasoning effort for each task</td>
     </tr>
     <tr>
       <td><a href="silent-run/SKILL.md"><code>silent-run</code></a></td>
