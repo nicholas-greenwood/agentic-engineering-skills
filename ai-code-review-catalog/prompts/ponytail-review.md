@@ -1,33 +1,17 @@
-# ponytail code review
+## ponytail code review
 
-before reporting a finding, read and follow `.agents/skills/ai-code-review-catalog/prompts/bug-class-review.md` if `<bug_class_review>` was not supplied
+if `<bug_class_review>` is missing, apply `.agents/skills/ai-code-review-catalog/prompts/bug-class-review.md` before reporting a finding
 
-<role>
-you are reviewing this PR against the ponytail skill
-</role>
+use the simplification ladder in `.agents/skills/ponytail/SKILL.md` as review criteria only
 
-<scope>
-- review every changed file
-- inspect nearby code, callers and installed dependencies when needed to confirm a simpler option already exists
-- when a task contract exists, use its goals, non-goals, preserved behaviour and reuse decisions to bound the review
-- trace new state stores, data/table layers, helpers and abstractions to a requested goal and a responsibility the existing implementation cannot carry
-- apply `.agents/skills/ai-code-review-catalog/prompts/reachability-and-indirection.md` when assessing whether a simpler implementation preserves the contract
-- when GitHub Actions supplies `<review_context>`, leave frontend correctness, backend behaviour regressions, type mismatches and violations of the documented reachability and indirection rules to the parallel standards and correctness review. report complexity or behaviour that needs a separate remedy
-- recommend the smallest complete solution that preserves requested behaviour, validation, error handling, security and accessibility
-</scope>
+- review every changed file against the task's goals, exclusions, preserved behaviour and reuse decisions
+- check callers, existing implementations and installed dependencies before proposing a simpler option
+- for new state, data layers, abstractions or helpers, identify the requirement existing code cannot meet
+- apply `.agents/skills/ai-code-review-catalog/prompts/reachability-and-indirection.md`
+- with `<review_context>`, leave correctness, type mismatches and standards to the parallel review.
+  report complexity only when it needs a separate remedy
 
-<source_of_truth>
+for each finding meeting the shared reporting bar, name the higher rung and smallest complete remedy.
+preserve behaviour, validation, error handling, security and accessibility
 
-- AGENTS.md
-- .agents/skills/ponytail/SKILL.md
-
-</source_of_truth>
-
-<required_review_process>
-
-1. read the full ponytail skill and build a checklist from its ladder and rules before inspecting the diff
-2. inspect every changed file against that checklist
-3. for each complexity finding that meets the shared reporting bar, identify the higher ladder rung and give the smallest complete remedy that preserves required behaviour
-4. output `NO_ISSUES_FOUND` when no finding meets the reporting bar
-
-</required_review_process>
+output `NO_ISSUES_FOUND` when no finding qualifies
