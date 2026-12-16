@@ -1,12 +1,22 @@
 ---
 name: writing-skills
-description: use when touching skill
+description: use when editing skills
 ---
 
-- avoid coupling between skills where it makes them harder to maintain. when needed, use `/skill-name`; for a `disable-model-invocation: true` skill, give its path, `.agents/skills/<skill-name>/SKILL.md`, and tell the caller to read and follow it. example:
-```md
-read and follow `.agents/skills/loop/SKILL.md` to deliver the PR
-```
-- point to another skill, or to any repo file outside the skill's own folder, with its repo-root path in backticks, such as `.agents/skills/<skill-name>/SKILL.md` or `bin/railway`: no markdown link, no `./` or `/` prefix. agents resolve paths from the repo root, and `../` chains break when a file moves. links within the same skill stay relative
-- `disable-model-invocation: true` must be accompanied by `agents/openai.yaml` with `policy: allow_implicit_invocation: false`
-- editing anything other than a description in the skills managed by the `skills` cli (listed in `skills-lock.json`. https://skills.sh) is discouraged, as it makes it harder to maintain
+- capture local decisions and surprising failure modes. leave the method open where it doesn't matter
+- follow `/repo-writing-style` for markdown
+- leave skills in `skills-lock.json` untouched. keep local conventions in repo-owned skills
+
+## progressive disclosure
+
+- keep the common path inline. link less frequent tasks where the reader needs them
+- warn early about expensive mistakes. let actionable checks explain cheap repairs
+
+## discovery
+
+- choose a recognisable name and a short trigger. codex may show only names and paths
+- use `/skill-name` for discoverable skills. avoid unnecessary dependencies between skills
+- for manual invocation, pair `disable-model-invocation: true` with `allow_implicit_invocation: false` under `policy` in `agents/openai.yaml`
+- to reach a manual skill from another guide, give the exact instruction, e.g.
+  read and follow `.agents/skills/loop/SKILL.md` to deliver the PR
+- use relative links within a skill. for other files use repo-root paths in backticks, e.g. `bin/railway`
