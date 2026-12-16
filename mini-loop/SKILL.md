@@ -28,8 +28,9 @@ when another agent dispatched you, chat means that agent: skip the start line an
 ## steps
 
 1. save an exact copy of the request to `playground/mini-loops/<name>/request.md`. if the change has a measurable effect, capture the before number now with where you measured it
+   - include the next action that depends on the change, e.g. edit, save and reload after opening partial data
    - done when you can name 1-3 checks that will prove the change works
-2. implement and verify: `/tdd` for business logic, `/diagnosing-bugs` for a hard bug or a performance regression, then prove the behaviour through the real surface (`/agent-browser` for UI, curl, `rails runner`, read-only production reads). commit in small steps. write `verification.md` beside `request.md`: the commit, each command, its result and every number with its source
+2. implement and verify: `/tdd` for business logic, `/diagnosing-bugs` for a hard bug or a performance regression, then prove the behaviour through the real surface (`/agent-browser` for UI, curl, `rails runner`, read-only production reads). write `verification.md` beside `request.md`: the commit, each command, its result and every number with its source
    - done when every check from step 1 passed at the committed `HEAD` and the worktree is clean
 3. open the PR with `/pr`, targeting the parent branch when stacked
 4. start the round's review on the pushed head, read-only, with its report saved to `playground/mini-loops/<name>/review/`. `<review-base>` is `origin/<base>` until a review report lands, then the SHA in `last-reviewed-head`, which you update once each report lands:
@@ -38,7 +39,9 @@ when another agent dispatched you, chat means that agent: skip the start line an
    - while it runs, wait on the gates: `bin/ai-review-status --wait <pr>` (exit codes in its `--help`), then `gh pr checks <pr> --watch`. if the first exited 2, run both once more. when its output shows a provider quota, auth or infra failure, record it in `verification.md` and treat that provider as timed out. exit 64 is a github or tool error, not a provider result: rerun it once, then report it as a blocker
    - if the review has not reported 30 minutes after it started (claude code: a background `sleep 1800` timer; codex: the elapsed time of your waits), check its process and log, stop it and rerun it once, then carry on without it and name the missing review in the final report. a loop once lost 11 hours waiting on 1 silent reviewer
 5. once the review has reported or the 30-minute rule has given up on it, triage the review report, `bin/unresolved-pr-comments <pr>` and CI failures (fetched per `/fix-ci-failures`) in 1 pass with `/triaging-feedback`
-6. when nothing passed triage, run `bin/resolve-pr-comments --confirm <pr>` and go to step 7. otherwise fix what passed in small commits, rerun the checks it touches, update `verification.md`, run `bin/resolve-pr-comments --confirm <pr>`, push and start the next round at step 4. resolving before the push keeps comments on the new head unresolved until you triage them
+6. commit the accepted fixes. rerun affected checks, verify related cases together and record results and skips in `verification.md`
+   - run `bin/resolve-pr-comments --confirm <pr>` even when nothing passed triage. do it before any push so new comments stay open
+   - if the head changed, push once and repeat from step 4. otherwise go to step 7
 7. finish when, for the head from `gh pr view <pr> --json headRefOid`, the latest review round covers it with nothing left to address or is named as missing under the 30-minute rule, `gh pr checks <pr>` has no failing or pending check apart from failures evidenced as unrelated, `bin/ai-review-status <pr>` exits 0 or a provider timed out on 2 waits, `bin/unresolved-pr-comments <pr>` lists no unresolved thread, and `gh pr view <pr> --json mergeable` says `MERGEABLE`. refresh the PR description per `/pr` where the fixes changed what it says, then send the final report
 
 - resumed: continue from `playground/mini-loops/<name>/`; an open PR skips step 3 and a saved report for the current head skips that round's review
