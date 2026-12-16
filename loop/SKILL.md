@@ -136,18 +136,21 @@ if skipping step 2, follow [the diff handoff](references/diff.md)
 6. run `bin/ai-review-status --wait <pr-number>`, then `gh pr checks <pr-number> --watch > /dev/null`. if the wait exited 2, run both once more. then `gh pr checks <pr-number>` so the check table prints once
    - proceed to triage when the checks have finished and `bin/ai-review-status` exited 0, or 2 on both waits; check failures go to triage. after 2 exits of 2, each provider the second output reports as `pending` or `missing` has timed out under the provider rule below, and output without `providers` is an infra failure per the next bullet
    - if you see signs of AI review quota exhaustion, auth, config, or infra failure, save it under `evidence/`, skip only the github AI review gate and proceed to triage, retain all existing review feedback
-   - use the `/triaging-feedback` skill to triage from 2 sources: the `handoffs/` files and unresolved PR comments (run `bin/unresolved-pr-comments <pr-number>`). filter findings through the contract to prevent looping, disobeying the user and out-of-scope work: skip comments that go beyond the `contract.md` scope. factor in the price of a new loop round; sometimes good enough beats perfect
+   - use `/triaging-feedback` on the handoffs and `bin/unresolved-pr-comments <pr-number>` against `contract.md`
+   - queue each defect with the behaviour to preserve and the related cases for the worker to check
    - deduplicate skips by proposed change, append new sources to existing entries, and remove entries made obsolete by design changes
    - use the command from the `/fix-ci-failures` skill to fetch CI failures
    - when a validator ran: update `validation-state.json` from its report and apply its useful `validation_updates` to `validation.md`
    - record skipped comments in `skipped-review-comments.md`
    - write `handoffs/r<n>-triage.md` per `<triage-report>`
    - done when every handoff finding, validator failure, PR comment and CI failure is in `r<n>-triage.md` as queued, skipped or a waiver, and `<loop-check> triage` passes
-7. per `<editing>`, address feedback that passed triaging, failed validations and CI failures, with `## queued` from `handoffs/r<n>-triage.md` as the items; the report goes to `handoffs/r<n>-worker.md`. verify the report, then push
+7. if `handoffs/r<n>-triage.md` has `## queued` items, address them per `<editing>`. verify `handoffs/r<n>-worker.md` and push the fixes together
    - turn `## queued` in `handoffs/r<n>-triage.md` into `## fixed <sha>`, 1 heading per commit; `not reproduced` items move to `## skipped`, and a round left with no fix replaces `## queued` with `no findings queued`
    - mark addressed github comments as resolved: `bin/resolve-pr-comments --confirm <pr-number>`
-   - done when every queued item from step 6 is addressed and, after the push, `<loop-check> fixed` and `<loop-check> editing` pass; then go to step 4 (next round)
-   - if step 6 hasn't identified anything to address, go to step 8, or to step 4 (next round) while a validator waiver leaves an id failed
+   - done when every queued item is addressed and `<loop-check> fixed` and `<loop-check> editing` pass
+   - repeat from step 4 for a changed head or a failed validation, including a waived validator
+   - on an unchanged head, investigate or rerun failed CI checks even if they passed locally
+   - go to step 8 only when CI is green apart from failures documented as unrelated
 8. finish the loop:
    - staging proof, never a `VAL-` assertion, only when the PR's diff touches migrations, release tooling, lockfiles or auth. a loop dispatched by `/orchestrate-multi-pr-work` or `/upgrade-dependencies` skips this step: the dispatcher stages the combined branch. otherwise the proof holds when `evidence/staging.md` exists and `git diff --no-renames --name-only <saved head> HEAD` lists none of those paths: follow [the staging steps](references/staging.md) only when it doesn't hold, never per round, and never send `THE LOOP HAS FINISHED` until it does
    - mark all github comments as resolved
@@ -173,10 +176,11 @@ if skipping step 2, follow [the diff handoff](references/diff.md)
   - once a round was reviewed, compare those changes with the last reviewed ones (e.g. `git range-diff`). equivalent goes to step 8 once CI passes on the new head, where `<loop-check> done` replaces `all` because the rebase rewrote the reviewed SHAs. a real difference, such as a conflict resolution, runs another round
   - a rebase during step 2 rewrites the reported commits, so append a block to `r0-worker.md` with `agent: orchestrator`, `base: <new base>` and the rebased commits
   - a rebase during step 7 ends the round, so skip `<loop-check> fixed` and go to step 4
-- CI failures evidenced as unrelated to the PR are waivers: record them, continue the loop, and exclude them from the 3-round stop condition
+- CI failures evidenced as unrelated to the PR are waivers: record them, continue the loop, and exclude them from the 3-round recovery rule
 - a validator waived 2 rounds running stops the loop at the end of the second round, whatever that round queued: finish step 7, then send `THE LOOP HAS STOPPED` instead of starting another round, naming the ids it could not validate
 - if the same quality check fails 2 rounds running, ask per `<decisions>` whether to keep its bar, lower it or raise the budget, with a recommendation, before the 3-round rule below applies
-- if 3 rounds expose symptoms of the same in-scope problem, don't stop yet: per `<decisions>`, name the assumption the failed fixes share, check it, then run 1 recovery round with a materially different in-scope approach and a fresh worker, recorded under `## decisions`. if the problem survives that round, stop and report the exact blocker with 1 recommended way forward and the closest real alternative
+- if the same problem survives 3 rounds, give a fresh worker the failed approaches and evidence to try a different approach within the contract
+  record it under `## decisions`. if no viable in-scope approach remains, stop and report the blocker and recommended next step
 - if a fix would expand the contract, look for one inside it first; if there is none, ask per `<decisions>`
 - if the user supplied a max round count (i.e. '/loop --max-rounds 8', '/loop r8'), add it to `contract.md` stop conditions as a cap, not a target. if you've reached it, only execute the next round (in this example, it will be round 9) until step 6 and report the status (feedback that passed triaging, failed validations, CI failures, etc.) so that the user can decide what to address and how to resume
 - if the user invoked this skill when the work is already completed or mentioned something like '/loop on this code', skip step 2
