@@ -6,6 +6,10 @@ some of the more reusable agent skills from my engineering setup that are not ti
   </thead>
   <tbody>
     <tr>
+      <td><a href="cook/SKILL.md"><code>cook</code></a></td>
+      <td>take a broad goal from research and experiments through a multi-pr plan to verified results</td>
+    </tr>
+    <tr>
       <td><a href="loop/SKILL.md"><code>loop</code></a></td>
       <td>hand an agent a task and get back a merge-ready pr. workers implement, independent agents review and validate through the real ui or api, and the orchestrator handles feedback, ci and evidence</td>
     </tr>
