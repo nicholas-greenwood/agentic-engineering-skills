@@ -32,7 +32,7 @@ use `/model-routing`. call fable natively in claude code and through `/cross-har
 ## deliver
 
 read and follow `.agents/skills/orchestrate-multi-pr-work/SKILL.md`.
-use the standard writer from `/model-routing` at high effort for each PR owner.
+choose each PR writer with `/model-routing` and set high effort
 leave merging to the user unless authorised
 
 - make reversible decisions within the goal. when only the user can settle something, recommend a choice and keep independent work moving
