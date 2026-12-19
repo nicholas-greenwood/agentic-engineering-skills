@@ -21,5 +21,6 @@ cheaper models suit lookups, prototypes, experiments, hill climbing, throwaway c
 
 ## code for merge
 
-- only the latest astra, opus or fable may write code for merge, including tests and tooling
-- if you're on another model, delegate the final implementation or rewrite to one of them
+- for prod/critical projects, only the latest astra, opus or fable may write code for merge, including tests and tooling
+  - if you're on another model, delegate the final implementation or rewrite to one of them
+- for non-prod/throwaway projects, default to the latest sol/terra
