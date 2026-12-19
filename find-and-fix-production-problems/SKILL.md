@@ -17,8 +17,8 @@ then by use: the flows with the most requests, jobs and page views
 
 ## models
 
-- PR writers: set the standard writer and high effort from `/model-routing` in every dispatch
-- every other sub-agent: pick the model by the job: cheaper than yours for simple read-only work such as sweeps and lookups, your own for confirming a finding or diagnosing a cause
+use `/model-routing` for each helper and PR writer
+set high effort for PR writers
 
 ## steps
 
@@ -30,7 +30,7 @@ then by use: the flows with the most requests, jobs and page views
    areas: request failures and latency, jobs, data integrity, DB performance, frontend errors and UI, AI integrations, provider drift, warehouse sync, platform resources
    - done when every area has reported or hit its timebox
 3. confirm and queue
-   - have a helper on a stronger model, up to yours, re-confirm each finding and each "needs a decision" item on current `origin/develop`; drop duplicates of open PRs and tickets
+   - have an independent helper re-confirm each finding and each "needs a decision" item on current `origin/develop`; drop duplicates of open PRs and tickets
    - for a performance idea, record the affected traffic, baseline, expected benefit and the cheapest representative comparison that would change the decision.
      when scope or payoff is uncertain, record the assumption and check it during a small investigation or draft PR
    - classify each finding and item with the list in `.agents/skills/mini-loop/SKILL.md` `## loop or mini loop`: loop, mini loop, `needs you` (only what the owner alone can decide, with a recommended answer) or drop
