@@ -58,7 +58,7 @@ complete when every dispatchable PR has 1 working owner, and every gated PR has 
 - after a compaction, outage or restart, read the status file's current state first and resume every unfinished owner by its thread, session or agent id with "resume from your loop dir".
   consult resolved history only when it explains an active decision
 - whenever an owner reports or you resume, refresh the status file, including PRs the user merged.
-  take round counts from the highest `handoffs/r<n>-*` in each loop dir; counts that lag between refreshes are fine
+  take the round from the highest `handoffs/r<n>-*` for full loops or the owner's report for mini loops
 - github stacks:
   - once a stacked PR opens, link it: `gh stack link <bottom PR> ... <new PR>` with PR numbers bottom to top, or `gh stack link <stack number> <new PR>` to grow a stack.
     with PR numbers it pushes nothing and needs no local tracking, so it is safe while owners work
@@ -106,8 +106,7 @@ complete when every planned PR has a retained owner and every loop or mini loop 
 
 ## status file
 
-`playground/orchestrations/<name>/status.md` in your checkout, where `<name>` is a short slug of the plan.
-you are its only writer. it is your memory, so reread it after compaction
+`playground/orchestrations/<name>/status.md` in your checkout, where `<name>` is a short slug of the plan
 
 update it before the matching chat message, whenever something material changes: a PR opens, finishes, merges or blocks, a merge unit becomes ready, a blocker appears or resolves, a deviation is decided, or a round count moves.
 edit it with your file-editing tool, not regex scripts
@@ -119,8 +118,7 @@ last updated: 28 Oct 14:32 GMT
 
 ## ready to merge
 
-1. [#101](<url>) -> [#102](<url>) customer feed events: `gh stack merge 102 --squash --yes`
-2. [#105](<url>) retry AI provider errors: `gh pr merge 105 --squash`
+1. [#101](<url>) customer feed model: `gh stack merge 101 --squash --yes`
 
 ## PRs
 
@@ -128,13 +126,13 @@ last updated: 28 Oct 14:32 GMT
 
 in progress: 2, planned: 1
 
-| | PR | stack | round | owner | blockers |
-| --- | --- | --- | --- | --- | --- |
-| 🟣 | [#100](<url>) feed events table | A | 2 | [pr00](<owner link>) | |
-| ✅ | [#101](<url>) feed events model | A | 3 | [pr01](<owner link>) | |
-| ▶️ | [#102](<url>) feed events UI | A | 2 | [pr02](<owner link>) | |
-| ⛔ | [#103](<url>) weekly brief | B | 4 | [pr03](<owner link>) | [B1](#b1-<slug>) |
-| ⌛ | PR 4 remove old machinery | B | | | |
+| | PR | stack | workflow | round | owner | blockers |
+| --- | --- | --- | --- | --- | --- | --- |
+| 🟣 | [#100](<url>) feed events table | A | full loop | 2 | [pr00](<owner link>) | |
+| ✅ | [#101](<url>) feed events model | A | full loop | 3 | [pr01](<owner link>) | |
+| ▶️ | [#102](<url>) feed events UI | A | full loop | 2 | [pr02](<owner link>) | |
+| ⛔ | [#103](<url>) weekly brief | B | full loop | 4 | [pr03](<owner link>) | [B1](#b1-<slug>) |
+| ⌛ | PR 4 remove old machinery | B | mini loop | | | |
 
 ## needs you
 
@@ -154,42 +152,8 @@ expand current restart state first
 
 <details><summary>current restart state</summary>
 
-- plan: `/abs/path/plans/<plan>.md`
-- amendment: <current change to the plan>
-- wave 1: stack A
-- wave 2: stack B
-- stack A: #100 -> #101 -> #102
-- stack B: #103 -> PR 4
-- #100 owner id: <retained thread, session or agent id>
-- #100 last verified head: <sha>
-- #101 owner id: <thread, session or agent id>
-- #101 checkout: `/abs/path/pr01`
-- #101 loop: `/abs/path/pr01/playground/loops/<loop>`
-- #101 parent branch: `develop`
-- #101 last verified base: <sha>
 - #101 last verified head: <sha>
 - #101 next action: await merge
-- #102 owner id: <thread, session or agent id>
-- #102 checkout: `/abs/path/pr02`
-- #102 loop: `/abs/path/pr02/playground/loops/<loop>`
-- #102 parent branch: `<pr01-branch>`
-- #102 last verified base: <sha>
-- #102 last verified head: <sha>
-- #102 next action: finish its loop
-- #103 owner id: <thread, session or agent id>
-- #103 checkout: `/abs/path/pr03`
-- #103 loop: `/abs/path/pr03/playground/loops/<loop>`
-- #103 parent branch: `develop`
-- #103 last verified base: <sha>
-- #103 last verified head: <sha>
-- #103 next action: resume after B1 is answered
-- PR 4 parent branch: `<pr03-branch>`
-- PR 4 next action: dispatch when #103 finishes
-- step 4: pending current heads
-- action <slug>: <non-PR action>
-- action <slug> owner: <orchestrator, PR owner or user>
-- action <slug> next step: <what to do next>
-- operative rule from B0: <constraint that still governs the work>
 
 </details>
 
@@ -206,6 +170,8 @@ expand current restart state first
   `[ARI-888](<link>)`; with no ticket, `[plan](<link>)` to wherever the plan lives
 - ready to merge: every current merge unit, as defined at the top, in merge order, each with its PRs, a 2-5 word name and the exact merge command; `none yet` when there is none.
   a unit drops off once merged
+- keep each stack together, parent first
+- label each PR with `full loop`, `mini loop` or the workflow's name
 - status: 1 of the 5 legend emojis alone; any other state is text.
   add 1-3 words only when they say what the status can't
 - PR: the PR link and a 2-5 word title, or `PR <n>` and the title before it opens.
@@ -217,15 +183,13 @@ expand current restart state first
   resolved items move into dated resolved history
 - deviations: big decisions by you or the loops that depart from the plan, most important first.
   small in-loop deviations stay out
-- current restart state: keep the plan location and operative amendments, wave and stack map, every retained owner's id, every unmerged owner's absolute checkout and loop paths, parent branch and last verified base/head, step 4 evidence, outstanding non-PR actions with owners and next steps.
-  include waiting owners and finished owners whose PRs can reopen
-- repeat each action's short slug on its description, owner and next-step lines
-- replace superseded current facts when a parent, base, head, owner or next action changes.
-  refresh the full recovery coordinates before resuming a reopened or rebased PR, including a previously finished one
-- resolved history: date resolved blockers and superseded decisions here.
-  keep any rule that still governs the work in current restart state; resolution of its originating blocker does not retire the rule
-- write 1 independent fact per physical markdown line in memory.
-  current restart state must support recovery without reading resolved history
+- current restart state must suffice to resume without history. keep 1 fact per line and replace stale facts before resuming a reopened or rebased PR
+  - record the plan location, active amendments and constraints, wave and stack map, and step 4 evidence
+  - keep every retained owner's thread, session or agent id
+  - for each unmerged PR, including waiting and finished ones, keep absolute checkout and loop paths, parent branch, last verified base and head SHAs and next action
+  - prefix each PR fact with its number
+  - repeat each non-PR action's slug on its description, owner and next-step lines
+- date resolved blockers and superseded decisions in resolved history. keep any still-binding rule in current restart state
 - section links point only at headings outside `<details>`, since anchors don't expand it
 
 ## updates
