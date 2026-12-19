@@ -4,7 +4,7 @@ description: delegate work between codex and claude
 ---
 
 - codex to [claude](claude-subagent.md) or claude to [codex](codex-subagent.md)
-- choose the model with `/model-routing`
+- choose the model and effort with `/model-routing`
 - 1 writer per checkout. for a separate checkout use `bin/wt-run HEAD -- pwd` (committed changes only)
 
 ## handoff
