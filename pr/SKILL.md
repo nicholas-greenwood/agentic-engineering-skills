@@ -49,7 +49,10 @@ keep links to changed files inside the PR. show unchanged files as code paths
 
 ### why and what changed
 
-- lead with the benefit in 1-3 short bullets. label estimates. when numbers don't help, show what a user can do now
+- lead with the benefit in 1-3 short bullets. when numbers don't help, show what a user can do now
+- for measured changes, usually give the workload size, exact before -> after values in the same unit and the percentage change
+  `local all mail search across 60k messages: 562ms -> 337ms (40%)`
+- say where the measurement ran and how the data relates to production. label estimates
 - give each fact once. use a diagram, call tree or diff sketch when clearer than prose
 
 ### merge danger
@@ -69,12 +72,11 @@ keep links to changed files inside the PR. show unchanged files as code paths
 ### verification
 
 - keep results in the opening. use verification for the method, limits and additional observations. mention automated checks and reviews only when they are the goal
-- for performance, measure before editing or on the base revision. repeat the operation in comparable conditions
-- CI requires a measured pair like `local inbox initial load, warm cache: 2.4s -> 0.8s` for same-repo, non-bot PRs of type `perf`. report blocked measurements and leave the check unresolved
+- for performance, follow the [benchmark guidance](../tests/SKILL.md#performance)
 
 ### visual verification
 
-- show every user-visible change. for non-test, non-story `.tsx` files under `app/javascript`, CI requires a github attachment or `no visual change`
+- show every user-visible change. for non-test, non-story `.tsx` files under `app/javascript`, include a github attachment or `no visual change`
 - use `/agent-browser` for static states and `/record-video` for flows, motion or persistence. allow 1s for animations before capture
 - delegate capture when it saves time
 - inspect captures and visible URLs for private data. redact before uploading with `/github-image-upload`
