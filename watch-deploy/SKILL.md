@@ -54,7 +54,7 @@ include when the next update is due and keep watching through the report criteri
    | requests      | [requests query](#requests)                            | no requests after `T0`, or the 5xx or slow share at 2× its baseline. for failing or slow paths, read `bin/railway ENV logs WEB_DEPLOYMENT_ID -s web --http --since T0 --lines 100 --status 500..599 --json` |
    | jobs          | [jobs query](#jobs-and-locks)                          | a class failing after `T0` that did not before, a ready backlog growing across checks, a missing process kind or a heartbeat older than 5 min |
    | release fence | [fence query](#release-fence)                          | `claims_paused` from the target worker's deployment with no later `claims_resumed`. no rows while the ready backlog drains is green          |
-   | resources     | `bin/railway ENV metrics -s web --since T0 --cpu --memory --json` and the same for worker, per /railway; the baseline is the same span 7 days earlier, set with `--since` and `--until` | CPU or memory average at 2× its baseline, or memory still climbing at the next check |
+   | resources     | `bin/railway ENV metrics -s web --since START --until END --cpu --memory --json` and likewise for worker per /railway. compare the span since `T0` and each CPU interval (align both ends to complete buckets) with the same span 7 days earlier | CPU averages at least 2× baseline in 2 consecutive non-overlapping check intervals, memory averages at least 2× baseline, or memory keeps climbing at the next check |
 
    no data is not a pass: record the signal as unverified
 
@@ -94,6 +94,9 @@ dry-run the fix first where a dry run exists: `bin/railway deploy ... --dry-run`
 | production  | reads and dry runs                    | every mutation; deploys follow /railway approval                |
 
 prefer fixing forward: restoring old code restores neither schema nor data, so rolling back is safe only when the diff has no migrations
+
+by default, start a separate thread for each fix that needs a PR while the watch continues. choose the mini loop or full loop per `.agents/skills/mini-loop/SKILL.md`
+from the 1st PR, maintain and link the status file as in `.agents/skills/orchestrate-multi-pr-work/SKILL.md`. if a sub-agent is watching, the caller handles both
 
 ## report
 
