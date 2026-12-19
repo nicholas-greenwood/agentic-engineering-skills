@@ -1,134 +1,52 @@
 ---
 name: plan
-description: use when user asks to write a plan or says "chat plan"/"md plan"/"linear plan"
+description: write a plan in linear, markdown or chat
 ---
 
 ## destination
 
-- chat plan: answer in chat
-- md plan: use `plans/yyyy-mm-dd-title-plan.md` with today's UTC date
-- default: create 1 linear backlog issue for the whole plan, including all PRs
+- "chat plan" stays in chat
+- "md plan" goes in `plans/yyyy-mm-dd-title-plan.md` with today's UTC date
+- default to 1 linear backlog issue for the whole plan
 
 ## linear
 
-- use `.agents/skills/linear-projects-and-labels/SKILL.md` for the team, project, state and label IDs
-- set only the workspace team, title, plan description without the title, state `Backlog`, current user as assignee, project ID and applicable labels
-- link relevant user-supplied issues and their applicable sub-issues with `relatedTo`. skip searching for others
-- append the new issue ID to every PR title in the plan, e.g. `feat: add red button (ARI-123)`
+- use `/linear-projects-and-labels` for IDs. set only the workspace team, title, description (plan without title), `Backlog`, current user as assignee, project and applicable labels
+- link only relevant user-supplied issues and their applicable sub-issues with `relatedTo`
+- append the issue ID in parentheses to every proposed PR title, e.g. `(ARI-123)`
 - linear rewrites markdown. replace whole sections by heading and re-read the saved issue
 
 ## research
 
-- verify uncertain claims with code, measurements or a reproduction. record the conclusion
-- use the terms in `GLOSSARY-MAP.md`
-- prefer the fewest high-level existing test seams. raise a new seam under unresolved questions
-- delegate when it saves time or context. follow `.agents/skills/helper-sub-agents/SKILL.md` with at most 5 helpers at once and output under `playground/plans/<slug>/helpers/`
-- prototype when trying something answers a decision better than reading. use 1 helper and worktree per prototype
-- only the prototype helper commits and pushes to its own throwaway branch. link it beside the decision
-- only prototype multiple UI variants when requested
+- settle uncertainties with code, measurements or a reproduction. keep the conclusion and evidence
+- delegate when it saves time or context. read and follow `.agents/skills/helper-sub-agents/SKILL.md` with up to 5 concurrent helpers and output under `playground/plans/<slug>/helpers/`
+- prototype when trying it beats reading. give each prototype its own helper and worktree. only that helper commits and pushes to its throwaway branch
+- prototype multiple UI variants only on request
+- link supporting research, measurements and prototypes on separate branches. omit chat and worktree-local references
 
-## writing
+## plan
 
-- follow the template below. make the summary stand alone. below it state each fact once
-- spend detail on costly surprises, measured tradeoffs, sequencing, irreversible actions and unenforced invariants
-- name modules, interfaces and typed schema changes. omit file tours, routine commands and migration code
-- include code only for an exact contract or when a short snippet explains the decision better than prose
-- use a short call tree for a surprising path across layers
-- remove anything that changes neither implementation nor review
+use `GLOSSARY-MAP.md` and `/git`. start with the title, created and edited dates and PR count
 
-## delivery
+- "tl;dr" - up to 15 lines of standalone prose. quantify the user's problem where possible. spend most of the space on the solution. include surprising exclusions, overall risk and total estimated code diff
+- "unresolved questions" - always include this section, even if "none". group decisions the user needs to make with options, recommendation, trade-offs and consequences
 
-- include a staging deploy only for verification that needs it. run those checks there
-- keep supporting research and measurements on a separate branch. link durable files, PRs or branches
-- leave chat history and worktree-local `playground/` paths out of the plan. follow `/git`
-- split by risk and size. each PR should deliver a verifiable slice that fits a fresh context window
-- put an enabling refactor first when it makes the next change easy
-- for cross-cutting changes that cannot land green together, add the new form alongside the old, migrate callers in batches, then remove the old form once all batches land
-- include edge cases an implementer might miss. only mechanical work may say "none beyond existing behaviour"
+below the summary, state each fact once. include only what changes implementation or review
 
-<plan-template>
-
-[title]
-
-created: yyyy-mm-dd
-edited: yyyy-mm-dd
-x PRs
-
-## tl;dr
-
-[15 lines max of plain prose readable in 1 pass - no dense fragments, no vocabulary coined further down]
-[problem in 1-2 sentences from the user's perspective, with the measured number]
-[the solution and its shape - most of the section]
-[1 line: exclusions a reader would otherwise assume are included]
-[overall risk]
-[total est. code diff]
-
-## user stories
-
-[numbered, each "as a <actor>, i want <feature>, so that <benefit>"]
-[cover every aspect of the feature - the implementer reads them as acceptance criteria]
-[write "none - mechanical change" for refactors and plumbing rather than omitting the section]
-
-## unresolved questions
-
-[multiple-choice questions (with 1 recommended answer) that can't be answered with code and terminal]
-[group questions here. give a recommendation, tradeoff and consequence for each]
-[candidates: a new seam, PR granularity (too coarse/too fine), blocking edges]
-[write "none" rather than omitting the section]
-
-## rollout
-
-- pr1 -> pr3
-- pr2 -> run `bin/backfill-x` on prod -> pr3
-
-[1 line per parallel track. use `->` for a blocking PR, stack or non-PR action]
-[start a PR once all incoming tracks finish. independent PRs can start immediately]
-[show a manual deploy only if it unblocks a later step, e.g. a backfill or staging check]
-
-## current behaviour
-
-[document surprising behaviour with evidence, e.g. a dual-purpose column or a race]
-[the implementer will read the code; skip file tours]
-
-## out-of-scope
-
-[rejected alternatives, each with a 1-clause reason]
-
-## implementation decisions
-
-[shared interfaces, schema, API contracts, types, cross-PR traps and domain language]
-[omit the section when the PR sections carry everything]
-
-## testing decisions
-
-[the seam(s) the tests exercise, and prior art: similar tests in the codebase]
-[use `/tdd` and `/tests`. describe only non-obvious testing decisions]
+- user stories - for features, group acceptance criteria by user goal. number the stories, "as a <role>, i want <behaviour>, so that <benefit>"
+- rollout - for multiple PRs or blocking actions, use 1 line per parallel track, e.g. `pr1 -> pr2` and `pr3`
+  add words only for required actions, e.g. `pr1 -> deploy to production -> pr2`. a PR waits for all incoming tracks
+- shared decisions - capture surprises, trade-offs and how data stays correct between deploys. name interfaces and changed tables, columns and types. use code or a short call tree when clearer
+- testing decisions - use `/tdd` and `/tests`. prefer the fewest existing high-level seams. cite prior art for unusual choices and raise new seams under unresolved questions
 
 ## PRs
 
-### PR 1/2: "[title]"
+split by risk into verifiable slices that each fit a fresh context window. put enabling refactors first
+when a wide change cannot land green at once, introduce the new form alongside the old, migrate callers in batches, then remove the old form
 
-```text
-code est. diff:                    +xxx -xxx; net: +xxx
-tests/docs/stories/etc. est. diff: +xxx -xxx; net: +xxx
-```
+give each PR a number and a scoped title per `/git`
 
-contract:
-
-- [the end-to-end behaviour this PR makes work - observable invariant or behaviour, stated here and nowhere else]
-
-edge cases:
-
-- [traps and non-happy paths a competent implementer could miss]
-
-risk: low|medium|high - [name the main failure mode or review focus]
-
-steps: [omit the section when the contract already implies them]
-
-- [in-PR ordering constraints, exact commands, discovered environment constraints]
-
-### PR 2/2: "[title]"
-
-...
-
-</plan-template>
+- contract - what a reviewer can observe to verify the change
+- risk - low, medium or high. say what could go wrong in this PR, including easy-to-miss edge cases
+- estimates - additions, deletions and net lines for code and for tests/docs/etc. separately
+- steps - only ordering constraints or actions the contract doesn't imply
