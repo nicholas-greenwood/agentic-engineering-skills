@@ -12,11 +12,11 @@ weigh quality, speed and total cost, including retries and verification
 a cheaper model can be a good fit when you can readily check its findings, even on a critical project
 a stronger model can save time when checking its judgement would mean repeating the investigation
 
-- for important work, use only medium, high or extra high (`xhigh`) reasoning effort
+- for important work, use only medium, high or extra high (xhigh) reasoning effort
 
 ## code for merge
 
-- for production or critical projects, only the latest astra, opus or fable may write code for merge, including tests and tooling
+- for production or critical projects, only the latest astra or opus may write code for merge, including tests and tooling
   - if you're using another model, delegate the implementation or rewrite to an eligible model
 - for non-critical work outside production, including personal projects and prototypes, any model can write code. weigh any extra spend against the time it could save or the quality it could add
 
@@ -24,8 +24,8 @@ a stronger model can save time when checking its judgement would mean repeating 
 
 use the latest release of each family available on the target subscription
 
-- codex: astra (`gpt-6.3-astra`), sol, terra, luna
-- claude: fable (`claude-fable-5-2`), opus (`claude-opus-5-5`), sonnet, haiku
+- codex: astra > sol > terra > luna
+- claude: opus > fable > sonnet > haiku
 
 terra is a good fit for computer use that requires little reasoning
 
