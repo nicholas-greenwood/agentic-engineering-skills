@@ -80,4 +80,5 @@ keep links to changed files inside the PR. show unchanged files as code paths
 - use `/agent-browser` for static states and `/record-video` for flows, motion or persistence. allow 1s for animations before capture
 - delegate capture when it saves time
 - inspect captures and visible URLs for private data. redact before uploading with `/github-image-upload`
-- match state, viewport, data and crop across revisions. use 1 table per pair. if the before capture is unavailable, label what you have and explain the gap
+- match state, viewport, data and crop across revisions. if the before capture is unavailable, label what you have and explain the gap
+- use 1 before/after table per pair. show each distinct change once with a tight crop. lead with desktop pairs, name pages that repeat the change and collapse full-page context. include mobile screenshots only for layout changes on pages users can reach through mobile navigation. group them separately
