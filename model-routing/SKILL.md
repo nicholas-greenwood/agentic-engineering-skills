@@ -16,20 +16,19 @@ a stronger model can save time when checking its judgement would mean repeating 
 
 ## code for merge
 
-- for production or critical projects, only the latest astra or opus may write code for merge, including tests and tooling
+- for `ops-console` and other production or critical projects, only the latest astra or opus may write code for merge, including tests and tooling
   - if you're using another model, delegate the implementation or rewrite to an eligible model
 - for non-critical work outside production, including personal projects and prototypes, any model can write code. weigh any extra spend against the time it could save or the quality it could add
 
-## current models
+## models
 
-use the latest release of each family available on the target subscription
-
+use the latest versions of these models:
 - codex: astra > sol > terra > luna
-- claude: opus > fable > sonnet > haiku
+- claude: opus > haiku
 
 terra is a good fit for computer use that requires little reasoning
 
 ## delegation
 
-- in codex, a full fork inherits your model and effort. to change either, use `fork_turns: "none"` and pass along the context and inputs the agent needs
+- when delegating, start a fresh conversation and explicitly choose the model and reasoning effort
 - use `/cross-harness-sub-agent` when the model you want is in the other harness
