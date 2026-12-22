@@ -4,6 +4,7 @@ use the chosen model ID and reasoning effort from `/model-routing`. if only the 
 run in claude's background mode (`run_in_background: true`) to avoid the foreground timeout
 
 - `<sandbox>` is `read-only` or `workspace-write`
+- outside a git repository, add `--skip-git-repo-check` after `--ignore-user-config` on launch and resume
 - choose a fresh `<output-path>` in an existing directory
 - keep the command on 1 line with no redirects. approval overrides must follow `exec --ignore-user-config`
 
