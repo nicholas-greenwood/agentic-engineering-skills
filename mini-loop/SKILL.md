@@ -46,7 +46,7 @@ when another agent dispatched you, chat means that agent: skip the start line an
 
 - resumed: continue from `playground/mini-loops/<name>/`; an open PR skips step 3 and a saved report for the current head skips that round's review
 - stacked PR: follow the stacked PR bullets in `.agents/skills/loop/SKILL.md`, which touch only your own branch
-- side findings, such as an unrelated bug or odd data, stay unfixed and go to the final report
+- side findings, such as an unrelated bug or odd data, stay unfixed and go to `/file-issue`
 
 ## final report
 
@@ -56,5 +56,5 @@ save it as `final-report.md` beside `request.md`:
 - what changed, 1 bullet per behaviour change
 - verification with before and after numbers and their source
 - the review: rounds, findings fixed and findings skipped with why, or which review is missing
-- changes vs `request.md`, unverified items and side findings, or `none`
+- changes vs `request.md`, unverified items and `severity:high` issues filed, or `none`
 - 1-3 token-efficient commands that confirm the result
