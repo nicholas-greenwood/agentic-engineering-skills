@@ -26,7 +26,7 @@ chat messages are exactly these:
 
 the line that ends a turn: `waiting on <names>`. a claude session another agent dispatched waits inside its turn instead, per step 5
 
-side findings beyond the contract, such as an unrelated bug or odd data, stay unfixed and go to the final report, except `<loop-check>` bugs
+side findings beyond the contract, such as an unrelated bug or odd data, stay unfixed and go to `/file-issue`, except `<loop-check>` bugs
 
 a clean 3-round loop is 2 chat messages: the start line and the final report
 
@@ -54,7 +54,7 @@ THE LOOP HAS FINISHED 🎉
 - unresolved or waived: ...
 
 ## worth a second look
-- <skips, side findings with evidence, anything unverified, or none>
+- <skips, `severity:high` issues filed, anything unverified, or none>
 ```
 
 order `## validation` by what the user likely cares about most, and prefer outcomes over mechanisms where there is one: "a user without access sees the forbidden page and none of its data", not "HTML gap returns 403"
