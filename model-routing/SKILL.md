@@ -16,7 +16,7 @@ a stronger model can save time when checking its judgement would mean repeating 
 
 ## code for merge
 
-- for `ops-console` and other production or critical projects, only the latest astra or opus may write code for merge, including tests and tooling
+- for `redacted` and other production or critical projects, only the latest astra or opus may write code for merge, including tests and tooling
   - if you're using another model, delegate the implementation or rewrite to an eligible model
 - for non-critical work outside production, including personal projects and prototypes, any model can write code. weigh any extra spend against the time it could save or the quality it could add
 
