@@ -1,6 +1,6 @@
 ## file links
 
-- start with whole-file links for key files. add line links only where they help review
+- link key files where the description mentions them, as whole files. add line links only where they help review
 - resolve the URL from `gh pr create` or `gh pr view --json url --jq .url`
 - for a specified PR, pass its number or URL to `gh pr view`
 - take exact `filename` values from `gh api --paginate "repos/<owner>/<repo>/pulls/<number>/files?per_page=100"`

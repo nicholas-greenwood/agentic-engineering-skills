@@ -4,6 +4,7 @@ description: open a PR or write its description
 ---
 
 follow `/git`. for description-only requests, leave commits, pushes and PR creation alone
+for `warehouse-models` or `ingestion-pipelines`, follow [data repo PRs](data-repos.md)
 
 ## opening a PR
 
@@ -17,8 +18,13 @@ follow `/git`. for description-only requests, leave commits, pushes and PR creat
 
 ## description
 
-write for a reviewer without the chat. use simplified technical english (ASD-STE100) and terms from `GLOSSARY-MAP.md`
-use up to 150 words of prose unless the merge decision needs more on risk, recovery or rollout. small gains need little text
+write a summary for a reviewer without the chat, not a record of the work. use simplified technical english (ASD-STE100) and terms from `GLOSSARY-MAP.md`
+
+- keep what changed and improved, the cause in 1 clause, what it costs and which problems remain. leave history, implementation detail and routine checks to the diff and commits. mention unchanged behaviour only where it marks the limit of the change
+- pick the length before drafting, from what the reviewer must know to judge the merge: about 500 characters of visible text for a small PR, 700 for a routine one, 1200 for one that changes many behaviours or places, and as many as it takes when a PR genuinely needs more
+- give each bullet 1 point in short sentences
+- the draft is done once you have run `wc -m` on its visible text and it is near the length you picked. until then, drop whole facts, starting with low risks, then method and supporting numbers
+- when refreshing after more work, rewrite for the final state instead of adding to the old text
 
 ```md
 why and what changed:
@@ -44,7 +50,7 @@ visual verification:
 contributors: <agent thread links>
 ```
 
-omit absent risks, empty verification sections and missing tickets. link the ticket alone, without PR numbering or stack links
+use only these sections. omit absent risks, empty verification sections and missing tickets. link the ticket alone, without PR numbering or stack links
 keep links to changed files inside the PR. show unchanged files as code paths
 
 ### why and what changed
@@ -57,9 +63,9 @@ keep links to changed files inside the PR. show unchanged files as code paths
 
 ### merge danger
 
-- always state the door and blast radius. even a small diff can affect every tenant
+- always state the door, db migrations and blast radius. even a small diff can affect every tenant
 - use `2-way` if reverting code restores behaviour. use `1-way` for destructive changes or hard-to-reverse effects, including external ones. for `unknown`, name the missing evidence
-- rank material risks highest first. include any required rollout or recovery steps
+- check your notes for what could change whether, when or how to merge: a case the change still gets wrong, a missed target or an unproven main claim. list these highest first and leave out risks nobody would act on. include any required rollout or recovery steps
 - follow `/rails-migration-conventions` for migrations
 
 ```md
@@ -71,8 +77,8 @@ keep links to changed files inside the PR. show unchanged files as code paths
 
 ### verification
 
-- keep results in the opening. use verification for the method, limits and additional observations. mention automated checks and reviews only when they are the goal
-- for performance, follow the [benchmark guidance](../tests/SKILL.md#performance)
+- keep results in the opening. use verification for the checks that best prove them and any material gap. mention automated checks and reviews only when they are the goal
+- for performance, follow the [benchmark guidance](../tests/performance.md)
 
 ### visual verification
 
@@ -81,4 +87,4 @@ keep links to changed files inside the PR. show unchanged files as code paths
 - delegate capture when it saves time
 - inspect captures and visible URLs for private data. redact before uploading with `/github-image-upload`
 - match state, viewport, data and crop across revisions. if the before capture is unavailable, label what you have and explain the gap
-- use 1 before/after table per pair. show each distinct change once with a tight crop. lead with desktop pairs, name pages that repeat the change and collapse full-page context. include mobile screenshots only for layout changes on pages users can reach through mobile navigation. group them separately
+- use 1 before/after table per pair. show each distinct change once with a tight crop. lead with desktop pairs, name pages that repeat the change and collapse full-page context. include phone screenshots only for the [mobile version](../ui-ux/SKILL.md#mobile), in their own group
