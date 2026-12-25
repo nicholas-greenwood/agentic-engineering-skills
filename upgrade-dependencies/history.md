@@ -2,13 +2,15 @@
 
 start with user-invoked `upgrade-dependencies` runs for this repo and its worktrees. shortlist recent runs for the requested ecosystem and read only their result or the relevant package discussion. widen the search by package when an earlier blocker may still apply.
 
+replace `redacted` with the repository's checkout directory name in the examples below.
+
 ## codex
 
 follow `.agents/skills/codex-history/SKILL.md`. find user prompts with:
 
 ```bash
 /usr/bin/ruby .agents/skills/codex-history/scripts/codex_history.rb search \
-  --cwd ops-console --user-text upgrade-dependencies --root-threads \
+  --cwd redacted --user-text upgrade-dependencies --root-threads \
   --logical-turns --collapse-retries --exclude-dispatch --compact --limit 10
 ```
 
@@ -21,7 +23,7 @@ search the root JSONL transcripts for this repo and its worktrees. print only ca
 ```bash
 claude_projects="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects"
 find "$claude_projects" -mindepth 1 -maxdepth 2 -type f \
-  -path '*-ops-console*/*.jsonl' \
+  -path '*-redacted*/*.jsonl' \
   -exec rg -l --no-messages --fixed-strings upgrade-dependencies {} + |
   while IFS= read -r transcript; do
     jq -Rr 'fromjson?
