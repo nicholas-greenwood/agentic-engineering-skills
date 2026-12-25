@@ -12,5 +12,5 @@ agents are highly reactive to their context, so delegate deep investigation rath
 - helpers contribute intelligence while writes stay single-threaded: they leave the checkout, commits and pushes alone unless the calling skill names an exception
 - a helper that needs another commit runs in its own worktree from `bin/wt-run <ref> -- pwd`, or, for a native claude code helper that edits files, in one set up per `.agents/skills/claude-parallel-writers/sub-agents.md`, and confirms its `HEAD` before starting. remove that worktree once the helper is done
 - start a consumer of a file (a helper, `gh pr edit --body-file`, a script) only after the write that produces it has succeeded, never in the same batch of parallel tool calls
-- side effects stay in local dev. helpers spawn no helpers of their own
+- side effects stay in local dev, apart from `/file-issue` and any the calling skill names. helpers spawn no helpers of their own
 - decisions stay with you; a helper's result is evidence for them
