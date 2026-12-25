@@ -28,7 +28,9 @@ set high effort for PR writers
    - done when the status file exists and you hold the list discovery must not re-report
 2. discover with 1 read-only helper per area, in [focus order](#focus-order), each briefed with [prompts/discovery.md](prompts/discovery.md) plus its area, its data sources, the already-done list and an absolute output path under the status file's `helpers/` dir.
    areas: request failures and latency, jobs, data integrity, DB performance, frontend errors and UI, AI integrations, provider drift, warehouse sync, platform resources
-   - done when every area has reported or hit its timebox
+   - alongside them, give this repo's open github issues with a `severity:` label to 1 dedicated helper, or split them between a few when there are many.
+     it re-checks each issue and its comments on current `origin/develop` and reports the live ones as findings. as an exception to read-only, it may close fixed, duplicate and stale issues with a 1-line reason
+   - done when every area and issue helper has reported or hit its timebox
 3. confirm and queue
    - have an independent helper re-confirm each finding and each "needs a decision" item on current `origin/develop`; drop duplicates of open PRs and tickets
    - for a performance idea, record the affected traffic, baseline, expected benefit and the cheapest representative comparison that would change the decision.
