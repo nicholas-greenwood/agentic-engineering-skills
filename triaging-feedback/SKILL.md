@@ -8,7 +8,7 @@ description: use when deciding which review feedback to address/skip
 - judge feedback against the request and behaviour to preserve. check the current code and take human feedback first
 - address missed requirements, failing gates caused by the change and concrete regressions
 - judge the impact from a repro or a reachable code path, even for rare failures. severity labels alone are insufficient
-- skip unrelated defects, speculative hardening and preferences. weigh other improvements against the cost and risk of another change and review
+- skip unrelated defects, speculative hardening and preferences. file real unrelated defects with `/file-issue`. weigh other improvements against the cost and risk of another change and review
 - in loops and mini loops, skip optional cleanup from round 1. revisit skips only when the code or evidence changes
 - record address or skip with a reason for each distinct finding. ask only about consequential choices the request leaves open
 
