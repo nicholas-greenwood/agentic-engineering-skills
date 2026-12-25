@@ -70,7 +70,7 @@ while [[ $# -gt 0 ]]; do
       report_file="${2:-}"
       shift 2
       ;;
-    --help|-h)
+    --help | -h)
       usage
       exit 0
       ;;
@@ -126,8 +126,14 @@ else
   edit_instruction="file edits are allowed"
 fi
 
+# project settings don't load in the neutral directory, so pass the hook that refuses `$VAR:path`
+zsh_modifier_hook="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)/bin/zsh-modifier-hook"
+# shellcheck disable=SC2016 # expanded by the shell that runs the hook
+hook_settings='{"hooks":{"PreToolUse":[{"matcher":"^(Bash|Monitor)$","hooks":[{"type":"command","command":"\"$ZSH_MODIFIER_HOOK\"","timeout":10}]}]}}'
+
 claude_args=(
   --add-dir "$workspace"
+  --settings "$hook_settings"
   --permission-mode auto
   --model "$model"
   --effort "$effort"
@@ -144,7 +150,7 @@ fi
 output_file="$neutral_dir/${session_id:-$resume_id}.out"
 
 set +e
-(cd "$neutral_dir" && env TMPDIR="$user_tmp" CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 claude -p "${claude_args[@]}" < "$prompt_file") | tee "$output_file"
+(cd "$neutral_dir" && env TMPDIR="$user_tmp" ZSH_MODIFIER_HOOK="$zsh_modifier_hook" CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD=1 claude -p "${claude_args[@]}" <"$prompt_file") | tee "$output_file"
 
 pipeline_status=("${PIPESTATUS[@]}")
 set -e

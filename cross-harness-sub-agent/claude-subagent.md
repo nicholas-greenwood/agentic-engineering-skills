@@ -2,7 +2,7 @@
 
 run outside the codex sandbox for macos keychain access
 
-the runner loads the checkout's `CLAUDE.md` from a neutral directory without repo hooks, sandbox settings or permission rules
+the runner loads the checkout's `CLAUDE.md` from a neutral directory without sandbox settings, permission rules or repo hooks, except `bin/zsh-modifier-hook`
 
 - `<mode>` is `read-only` or `write`
 - use a lowercase `uuidgen` result for `<session-id>`
