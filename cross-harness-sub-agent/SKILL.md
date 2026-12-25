@@ -5,7 +5,7 @@ description: delegate work between codex and claude
 
 - codex to [claude](claude-subagent.md) or claude to [codex](codex-subagent.md)
 - choose the model and effort with `/model-routing`
-- 1 writer per checkout. for a separate checkout from `HEAD`, use `bin/wt-run HEAD -- pwd` in `ops-console` and a managed worktree or `git worktree add --detach <path> HEAD` elsewhere
+- 1 writer per checkout. for a separate checkout from `HEAD`, use `bin/wt-run HEAD -- pwd` in `redacted` and a managed worktree or `git worktree add --detach <path> HEAD` elsewhere
 
 ## handoff
 
@@ -16,7 +16,7 @@ description: delegate work between codex and claude
 
 ## reviews
 
-- for code reviews without a specified scope, compare against the pr base or the default branch of the repo (`origin/develop` in `ops-console`). include staged, unstaged and untracked changes
+- for code reviews without a specified scope, compare against the pr base or the default branch of the repo (`origin/develop` in `redacted`). include staged, unstaged and untracked changes
 - read-only reviews return the report in the final response
 - for an exact commit, include the SHA, evidence and `file:line` findings with fixes or `NO_ISSUES_FOUND`
 
