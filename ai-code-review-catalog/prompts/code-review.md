@@ -19,6 +19,8 @@ report only issues meeting the shared reporting bar
   check permissions before effects
 - typed contracts. new routes need typed server and client boundaries.
   normalise untyped external data at the boundary and prefer named business results over untyped hashes
+- tests that can fail. for each added or changed test, check that the body would fail if the behaviour in its title broke.
+  look for a body that exercises another user, record or path than the title names, or a refusal that an earlier check already causes
 - frontend state. preserve render purity and the correct state lifetime across turbo unmounts, persistent roots and reloads
 - reachability and indirection.
   apply `.agents/skills/ai-code-review-catalog/prompts/reachability-and-indirection.md` to additions and newly orphaned code.
