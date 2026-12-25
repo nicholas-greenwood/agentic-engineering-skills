@@ -4,7 +4,7 @@ description: open a PR or write its description
 ---
 
 follow `/git`. for description-only requests, leave commits, pushes and PR creation alone
-for `warehouse-models` or `ingestion-pipelines`, follow [data repo PRs](data-repos.md)
+for the data repos listed in [data repo PRs](data-repos.md), follow that workflow
 
 ## opening a PR
 

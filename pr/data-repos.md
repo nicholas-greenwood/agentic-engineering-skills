@@ -1,7 +1,7 @@
 ## data repo PRs
 
-- `example-org/warehouse-models`, base `master`
-- `example-org/ingestion-pipelines`, base `main`
+- `redacted`, base `master`
+- `redacted`, base `main`
 
 work in a new worktree and leave the `-for-context` clone clean
 
