@@ -12,9 +12,10 @@ choose for the helper's own task, even in a production repo. use the latest mode
 - for non-critical personal projects and prototypes, prefer sol medium when delegating implementation in codex. in claude, try haiku for edits you can check with a small test
 - never use luna to write or edit code, including snippets, tests and tooling
 
-make small production edits yourself only when you're running astra or opus at high effort or above
-in codex, if either the exact model or effort is missing, run [current_model.py](current_model.py) with `python3` using the script's absolute path beside this `SKILL.md`
-if either is unconfirmed or ineligible, delegate to astra or opus at high effort
+make small production edits yourself when the harness confirms you're running astra or opus at high effort or above
+use live settings only. saved sessions and defaults can be stale
+if either model or effort is unknown or ineligible, dispatch 1 fresh astra or opus writer at high effort. set both explicitly
+a dispatched writer reports any mismatch to the caller and never delegates the edit again
 
 ## choosing a helper
 
