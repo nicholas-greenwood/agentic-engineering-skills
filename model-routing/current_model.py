@@ -9,20 +9,25 @@ from uuid import UUID
 
 def active_context(lines):
     turn = None
-    context = {}
+    current = None
     for line in lines:
         entry = json.loads(line)
         if entry["type"] == "event_msg":
             event = entry["payload"]
             if event["type"] == "task_started":
-                turn, context = event.get("turn_id"), {}
+                turn, current = event.get("turn_id"), None
             elif event["type"] in ("task_complete", "turn_aborted", "thread_rolled_back"):
-                turn, context = None, {}
+                turn, current = None, None
+            elif event["type"] == "thread_settings_applied":
+                settings = event["thread_settings"]
+                if current != (settings.get("model"), settings.get("reasoning_effort")):
+                    current = None
         elif entry["type"] == "turn_context":
             data = entry["payload"]
-            context = data if turn and data.get("turn_id") == turn else {}
-    if context.get("model") and context.get("effort"):
-        return context["model"], context["effort"]
+            current = None
+            if turn and data.get("turn_id") == turn and data.get("model") and data.get("effort"):
+                current = data["model"], data["effort"]
+    return current
 
 
 def current_model():
