@@ -10,7 +10,7 @@ per writer:
 1. create its worktree under `<repo>/.claude/worktrees/` from the right base (`origin/develop`, or the parent branch for a stacked PR): `git worktree add -b <branch> <repo>/.claude/worktrees/<name> <base>`.
    `EnterWorktree` rejects every other location, including the sibling `-worktrees` directory `bin/wt-run` uses
 2. run `bash bin/ensure-environment` in it
-3. dispatch a `general-purpose` `Agent` with opus from `/model-routing`, high effort and `run_in_background`
+3. dispatch a `general-purpose` `Agent` with `run_in_background` and the model and effort from `/model-routing` for that writer
    - omit `isolation`. a project hook rejects `isolation: "worktree"` because its guard refuses most commands
 4. give the prompt the absolute worktree path and make `EnterWorktree` with `path` set to it the writer's first action.
    until then its Write/Edit stay pinned to the orchestrator's worktree.
