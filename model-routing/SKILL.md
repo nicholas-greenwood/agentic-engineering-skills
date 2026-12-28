@@ -12,10 +12,13 @@ choose for the helper's own task, even in a production repo. use the latest mode
 - for non-critical personal projects and prototypes, prefer sol medium when delegating implementation in codex. in claude, try haiku for edits you can check with a small test
 - never use luna to write or edit code, including snippets, tests and tooling
 
-follow the calling skill's rules for when to dispatch a worker, including when an inline edit grows
-for inline production edits, confirm astra or opus at high effort or above from live settings. saved sessions and defaults can be stale
-if either model or effort is unknown or ineligible, dispatch 1 fresh astra or opus writer at high effort. set both explicitly
-that writer reports any model or effort mismatch to the caller for reassignment
+before writing production code, confirm the live model and effort. saved sessions and defaults can be stale
+if either is unknown or ineligible, reassign the writing role to astra or opus at high effort. a dispatched agent hands back to its caller for reassignment
+
+when reassigning, keep the calling workflow's ownership rules
+- for `/mini-loop` and other owner-only workflows, transfer the whole task and its progress to the new owner. never add a worker
+- for `/loop`, follow its editing contract. dispatch a worker when required, including when an inline edit grows
+- for a standalone edit, delegate just the edit and its check
 
 ## choosing a helper
 
