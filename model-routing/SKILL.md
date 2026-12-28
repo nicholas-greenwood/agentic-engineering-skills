@@ -3,7 +3,7 @@ name: model-routing
 description: use before delegating or writing code to choose the model and reasoning effort
 ---
 
-do small tasks yourself if eligible. delegate for parallel work, independent judgement or to keep a large investigation out of context
+do small tasks yourself if eligible and the workflow allows it. delegate for parallel work, independent judgement or to keep a large investigation out of context
 choose for the helper's own task, even in a production repo. use the latest models
 
 ## writing code
@@ -12,10 +12,10 @@ choose for the helper's own task, even in a production repo. use the latest mode
 - for non-critical personal projects and prototypes, prefer sol medium when delegating implementation in codex. in claude, try haiku for edits you can check with a small test
 - never use luna to write or edit code, including snippets, tests and tooling
 
-make small production edits yourself when the harness confirms you're running astra or opus at high effort or above
-use live settings only. saved sessions and defaults can be stale
+follow the calling skill's rules for when to dispatch a worker, including when an inline edit grows
+for inline production edits, confirm astra or opus at high effort or above from live settings. saved sessions and defaults can be stale
 if either model or effort is unknown or ineligible, dispatch 1 fresh astra or opus writer at high effort. set both explicitly
-a dispatched writer reports any mismatch to the caller and never delegates the edit again
+that writer reports any model or effort mismatch to the caller for reassignment
 
 ## choosing a helper
 
