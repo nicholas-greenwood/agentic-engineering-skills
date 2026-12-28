@@ -79,7 +79,7 @@ some of the more reusable agent skills from my engineering setup that are not ti
     </tr>
     <tr>
       <td><a href="agentic-engineering/SKILL.md"><code>agentic-engineering</code></a></td>
-      <td>prevent recurring agent mistakes with clearer instructions, better tools and automated checks</td>
+      <td>agentic engineering patterns and references</td>
     </tr>
     <tr>
       <td><a href="model-routing/SKILL.md"><code>model-routing</code></a></td>
