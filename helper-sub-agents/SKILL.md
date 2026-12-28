@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 how an orchestrator such as `/loop` or `/orchestrate-multi-pr-work` uses helpers. the calling skill names when to spawn one, its output dir, its single code writer and how many run at once
 
-agents are highly reactive to their context, so delegate deep investigation rather than consuming every detail yourself. do small lookups yourself
+do quick searches yourself. delegate independent investigations, such as reproducing a flaky test and isolating its trigger while you review the change. use `/model-routing` for each helper
 
 - give each helper its question, what you already know and an output path under the caller's output dir; it writes the full result there and returns a short gist. read the file only when the gist could change a decision
 - helpers contribute intelligence while writes stay single-threaded: they leave the checkout, commits and pushes alone unless the calling skill names an exception
