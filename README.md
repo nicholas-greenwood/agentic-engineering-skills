@@ -63,7 +63,7 @@ some of the more reusable agent skills from my engineering setup that are not ti
     </tr>
     <tr>
       <td><a href="triaging-feedback/SKILL.md"><code>triaging-feedback</code></a></td>
-      <td>which code review comments are worth adressing</td>
+      <td>group review findings by cause and check the fix against working cases</td>
     </tr>
     <tr>
       <td><a href="agent-browser-diff/SKILL.md"><code>agent-browser-diff</code></a></td>
@@ -78,8 +78,8 @@ some of the more reusable agent skills from my engineering setup that are not ti
       <td>parallel claude code writers, 1 worktree each</td>
     </tr>
     <tr>
-      <td><a href="writing-skills/SKILL.md"><code>writing-skills</code></a></td>
-      <td>rules for writing skills</td>
+      <td><a href="agentic-engineering/SKILL.md"><code>agentic-engineering</code></a></td>
+      <td>prevent recurring agent mistakes with clearer instructions, better tools and automated checks</td>
     </tr>
     <tr>
       <td><a href="model-routing/SKILL.md"><code>model-routing</code></a></td>
