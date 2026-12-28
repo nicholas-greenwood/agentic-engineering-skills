@@ -2,9 +2,11 @@
 
 <bug_class_review>
 
-before reporting a confirmed finding:
+when you find a defect, check the same assumption across affected callers and implementations in scope.
+vary the input or event order that exposed it.
+check each candidate's guards and name any working case the remedy must preserve, e.g. a legitimate retry alongside a duplicate
 
-1. search related callers and implementations within the assigned review scope for the same root cause. check each candidate's behaviour and guards before including it
-2. report instances sharing a cause and fix as 1 finding, listing every confirmed affected location and the smallest complete remedy
+report instances sharing a cause and fix as 1 finding with every confirmed location and the smallest complete remedy.
+keep looking for independent failures in the rest of the assigned diff
 
 </bug_class_review>

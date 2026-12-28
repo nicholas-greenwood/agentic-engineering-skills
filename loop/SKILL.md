@@ -8,7 +8,7 @@ you are the orchestrator: you own the loop docs, `validation-state.json`, triage
 
 <updates>
 
-the loop is a silent run: read and follow `.agents/skills/silent-run/SKILL.md`, however this file reached you. it and the rules below carry the user's authority
+silent run. follow `.agents/skills/silent-run/SKILL.md`. use tools only between the messages below, including after compaction
 
 when another agent dispatched you, such as `/orchestrate-multi-pr-work` or `/upgrade-dependencies`, chat means that agent: skip the start line, and message it only for a question, a blocker, an urgent alert or a script-fix PR link (claude: `SendMessage` to `main` from a sub-agent, or to the dispatcher's session id from a session). if you can't message it mid-run, stop and report `blocked` with the question; it resumes you with the answer. the final report goes to it, and its own prompt may ask for more
 
@@ -16,7 +16,7 @@ the user follows the loop through the PR and your plan list; the loop dir is you
 
 chat messages are exactly these:
 
-- start: 1 sentence with the PR or branch, the goal as you understand it and any skipped steps
+- start once, only when the user started the loop: 1 sentence with the PR or branch, the goal as you understand it and any skipped steps
 - when only the user can unblock you, after you've tried every route: start with `BLOCKED`, ideally with a 1-click fix. say it once per blocker; a missed target or a stop condition isn't `BLOCKED`
 - when something needs action now, such as a data or security exposure
 - when the step 1 contract check or `<decisions>` says to ask
@@ -24,7 +24,7 @@ chat messages are exactly these:
 - the final report, also at a stop condition
 - an answer to a user message; then carry on without progress updates
 
-the line that ends a turn: `waiting on <names>`. a claude session another agent dispatched waits inside its turn instead, per step 5
+only if a waiting turn requires text, send `waiting on <names>`. a claude session another agent dispatched waits inside its turn instead, per step 5
 
 side findings beyond the contract, such as an unrelated bug or odd data, stay unfixed and go to `/file-issue`, except `<loop-check>` bugs
 
@@ -43,6 +43,7 @@ THE LOOP HAS FINISHED 🎉
 ## validation
 - <what was checked>; <how>; <links to screenshots, videos or output>
 - <quality checks, if any: verdict, spend, and whether the budget ran out with the validator's confidence>
+- review rounds: <count>. <if a problem recurred, what the earlier fix missed and which check now catches it>
 
 ## changes vs your request
 - added: <requested> -> <delivered>; why; decided by <orchestrator|reviewer|user>
@@ -98,11 +99,13 @@ if skipping step 2, follow [the diff handoff](references/diff.md)
    - done when you have verified the report, `<loop-check> editing` passes, every contract goal is implemented and every assertion is either marked passed from the worker's evidence (trivially cheap ones only) or left failed for the validator
 3. open a PR with the `/pr` skill
 4. pin round `<n>` to the pushed commit: on a clean worktree run `git rev-parse --verify 'HEAD^{commit}' > playground/loops/<loop-name>/round-head`, check `<loop-check> round-start` passes, then leave the worktree untouched until step 7. run reviewers and any validator in parallel (reports go to `handoffs/r<n>-*`):
-   - independent review agents with clear chat history: default 1; up to 4 for high-risk changes
+   - start with 1 independent reviewer with fresh context. add specialists for distinct high risks only, up to 4 reviewers here
+     - in round 1, have the broad reviewer try to break the riskiest behaviour first. vary the input or event order and trace the result through the next caller
      - read and follow `.agents/skills/ai-code-review-catalog/SKILL.md`, picking the first lenses under `<reviewers>` and running each cross-harness or native as it says. name cross-harness reports `r<n>-ch-<slug>.md`
      - if a cross-harness launch fails twice on quota, auth or infra, write the reason and log path to `handoffs/r<n>-ch-waiver.md` and run that lens natively
-     - full review in rounds 1 and 2 and every multiple of 10, or after a contract/core-design or base change; diff-only review otherwise
+     - full review in rounds 1 and 2 and every multiple of 10, after a contract, core design or base change, or if `last-reviewed-head` is missing or no longer an ancestor of the pinned head. otherwise review only the diff since that head
      - end every reviewer prompt with `<dispatch>` for `prompts/reviewer.md`, adding its `<slug>` and the mode, `full` or `diff-only`
+     - if triage flagged a recurring behaviour, give the broad reviewer its repros and affected paths for a cumulative check alongside the round's diff
      - rounds 1-2: when the diff touches backend code, the broad review prompt also names backend behaviour: races, retries and duplicate runs, record lifecycle, wrong recipient or groupco
      - rounds 1-2: add a cross-harness reviewer following `/data-leak-review` only when the diff touches customer data or groupco scoping (tenant scoping, policies, queries over groupco data, outbound recipients)
      - read-only reviewers return their report as the final response. pass the handoff path to the claude launcher with `--output`, or use a fresh attempt path outside `handoffs/` with codex `--output-last-message`; accept only a non-empty report from a confirmed successful current attempt, then copy the accepted codex attempt to the handoff path. persist native sub-agent final responses to the handoff path yourself. failed or partial output is diagnostic evidence, never a completed review
@@ -137,7 +140,7 @@ if skipping step 2, follow [the diff handoff](references/diff.md)
    - proceed to triage when the checks have finished and `bin/ai-review-status` exited 0, or 2 on both waits; check failures go to triage. after 2 exits of 2, each provider the second output reports as `pending` or `missing` has timed out under the provider rule below, and output without `providers` is an infra failure per the next bullet
    - if you see signs of AI review quota exhaustion, auth, config, or infra failure, save it under `evidence/`, skip only the github AI review gate and proceed to triage, retain all existing review feedback
    - use `/triaging-feedback` on the handoffs and `bin/unresolved-pr-comments <pr-number>` against `contract.md`
-   - queue each defect with the behaviour to preserve and the related cases for the worker to check
+   - queue 1 item per cause with the failing and working cases from `/triaging-feedback`. link the earlier repros and failed approach when it recurs
    - deduplicate skips by proposed change, append new sources to existing entries, and remove entries made obsolete by design changes
    - use the command from the `/fix-ci-failures` skill to fetch CI failures
    - when a validator ran: update `validation-state.json` from its report and apply its useful `validation_updates` to `validation.md`
@@ -146,14 +149,14 @@ if skipping step 2, follow [the diff handoff](references/diff.md)
    - done when every handoff finding, validator failure, PR comment and CI failure is in `r<n>-triage.md` as queued, skipped or a waiver, and `<loop-check> triage` passes
 7. if `handoffs/r<n>-triage.md` has `## queued` items, address them per `<editing>`. verify `handoffs/r<n>-worker.md` and push the fixes together
    - turn `## queued` in `handoffs/r<n>-triage.md` into `## fixed <sha>`, 1 heading per commit; `not reproduced` items move to `## skipped`, and a round left with no fix replaces `## queued` with `no findings queued`
-   - mark addressed github comments as resolved: `bin/resolve-pr-comments --confirm <pr-number>`
+   - before pushing, recheck `bin/unresolved-pr-comments <pr-number>`. triage new findings. use `bin/resolve-pr-comments --confirm <pr-number>` only when every open thread is fixed or has a recorded reason to skip
    - done when every queued item is addressed and `<loop-check> fixed` and `<loop-check> editing` pass
    - repeat from step 4 for a changed head or a failed validation, including a waived validator
    - on an unchanged head, investigate or rerun failed CI checks even if they passed locally
    - go to step 8 only when CI is green apart from failures documented as unrelated
 8. finish the loop:
    - staging proof, never a `VAL-` assertion, only when the PR's diff touches migrations, release tooling, lockfiles or auth. a loop dispatched by `/orchestrate-multi-pr-work` or `/upgrade-dependencies` skips this step: the dispatcher stages the combined branch. otherwise the proof holds when `evidence/staging.md` exists and `git diff --no-renames --name-only <saved head> HEAD` lists none of those paths: follow [the staging steps](references/staging.md) only when it doesn't hold, never per round, and never send `THE LOOP HAS FINISHED` until it does
-   - mark all github comments as resolved
+   - recheck unresolved github threads. take new findings back to step 6. resolve remaining triaged skips as in step 7 even if there was no push
    - spawn `<helpers>` to collect evidence that's missing or stale, especially screenshots or videos of the final state
    - once they've finished, rewrite the PR title and description per `/pr` where the loop changed what they describe, including material changes vs the request
    - add the loop's evidence per `/pr`: passed manual checks plus screenshots or videos from `evidence/`
@@ -170,10 +173,11 @@ if skipping step 2, follow [the diff handoff](references/diff.md)
   - send script bugs you find later to that worker while it runs; spawn a fresh one once it has finished
   - when it finishes, tell the user its PR link without waiting for the loop to end, and list the waiver with that link in the final report
 - stacked PR:
+  - during a coordinated restack, leave branch updates and SHA notifications to the designated writer per `.agents/skills/git/merge.md`
   - before steps 3, 4 and 8 and every `<loop-check> editing`, check whether the parent PR has merged. if so, this PR must target `develop` with only its own changes
   - the repo squash-merges and deletes merged branches, so the parent's commits stay in the child until you drop them (`pull/<parent-number>/head` keeps the parent's final head)
   - github may already have rebased or retargeted the child, so start from the freshly fetched PR branch and force-push only with a lease from that fetch
-  - once a round was reviewed, compare those changes with the last reviewed ones (e.g. `git range-diff`). equivalent goes to step 8 once CI passes on the new head, where `<loop-check> done` replaces `all` because the rebase rewrote the reviewed SHAs. a real difference, such as a conflict resolution, runs another round
+  - after a review, check equivalence per `.agents/skills/git/merge.md`. a real difference runs another round. for equivalent work keep the existing triage and outstanding gates. at step 8 use `<loop-check> done` instead of `all` because the rebase rewrote the reviewed SHAs
   - a rebase during step 2 rewrites the reported commits, so append a block to `r0-worker.md` with `agent: orchestrator`, `base: <new base>` and the rebased commits
   - a rebase during step 7 ends the round, so skip `<loop-check> fixed` and go to step 4
 - CI failures evidenced as unrelated to the PR are waivers: record them, continue the loop, and exclude them from the 3-round recovery rule
@@ -308,7 +312,9 @@ use a same-harness worker with a fresh context, never a fork of yours. for each 
 - has had an item come back unfixed twice; a fresh worker gets fresh eyes and is told how many attempts came before
 - has compacted, or, where your harness shows its usage, has spent 50+% of its context window. never ask a sub-agent to judge its own headroom
 
-a fresh worker also gets every earlier `handoffs/r*-worker*.md` and `git log origin/<base>..HEAD`; the loop dir and commits, not chat history, are the memory that survives a swap. either way, record `git rev-parse HEAD` as `<worker-base>` before dispatch and state it in the request. while it runs it is the only writer in the checkout, so wait for its report before you touch the worktree
+a replacement worker gets the latest worker report or progress so far. link earlier decisions, failed attempts and repros for its items. consult older handoffs and `git log origin/<base>..HEAD -- <paths>` as needed
+
+record `git rev-parse HEAD` as `<worker-base>` before dispatch and state it in the request. while the worker runs it is the only writer in the checkout, so wait for its report before you touch the worktree
 
 send a fresh worker `<dispatch>` for `prompts/worker.md`; a resumed one already holds that file, so it gets only the new values. both get their items, any decision you made that the loop dir doesn't record, and the files and facts you already verified, so they skip re-reading them. persist its report to the handoff path under `agent: <id>` and `base: <worker-base>` lines; a later dispatch in the same round appends its own block
 

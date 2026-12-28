@@ -7,6 +7,7 @@ description: use when deciding which review feedback to address/skip
 
 - judge feedback against the request and behaviour to preserve. check the current code and take human feedback first
 - address missed requirements, failing gates caused by the change and concrete regressions
+- when attribution is unclear, compare the same case before and after the PR's changes. an existing failure belongs here only if the request covers it or the diff makes it worse
 - judge the impact from a repro or a reachable code path, even for rare failures. severity labels alone are insufficient
 - skip unrelated defects, speculative hardening and preferences. file real unrelated defects with `/file-issue`. weigh other improvements against the cost and risk of another change and review
 - in loops and mini loops, skip optional cleanup from round 1. revisit skips only when the code or evidence changes
@@ -14,7 +15,6 @@ description: use when deciding which review feedback to address/skip
 
 ## fix the cause
 
-- group findings by the behaviour that must hold, even across reviewers and rounds
-- on the first failure, vary the inputs or event order that triggered it and check related paths. fix confirmed variants together
-- check both sides of a guard, e.g. prevent a lossy save and keep valid older records editable
-- if another variant slips through, revisit the shared assumption before adding another exception
+- group reports across reviewers, CI and rounds by root cause and fix. keep every repro and source. separate independent causes even when the symptom matches
+- give the implementer the failure, a working case to preserve and the repro. apply [regression checks](regression.md) to the group
+- when the same behaviour breaks again, trace it from the original PR base. try deleting the new branch or using the existing source of truth before adding another exception. replay earlier repros and flag the recurring behaviour for the next review

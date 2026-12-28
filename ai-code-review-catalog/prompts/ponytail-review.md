@@ -1,6 +1,6 @@
 ## ponytail code review
 
-if `<bug_class_review>` is missing, apply `.agents/skills/ai-code-review-catalog/prompts/bug-class-review.md` before reporting a finding
+if `<bug_class_review>` is missing, apply the output of `git cat-file blob refs/remotes/origin/develop:.agents/skills/ai-code-review-catalog/prompts/bug-class-review.md` before reporting a finding
 
 use the simplification ladder in `.agents/skills/ponytail/SKILL.md` as review criteria only
 

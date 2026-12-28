@@ -4,12 +4,10 @@ description: chat rules during /loop, /mini-loop and /orchestrate-multi-pr-work
 disable-model-invocation: true
 ---
 
-keep chat for what needs the user. the user follows the run through the PR and the orchestration status file
+between the calling skill's allowed messages, use tools only. this includes the first tool after a resume, compaction, user reply or background result
 
-- chat includes codex commentary, claude text between tool calls, final answers and `wrap_up` recaps
-- send only the chat messages named by the calling skill. otherwise use tool calls without a recap
-- log rounds, dispatches, waits, sub-agent results, checks, pushes and triage in the status file or loop directory
-- put progress in tool-call descriptions
-- record sub-agent reports and task results, then continue
-- ask each question once and keep working on independent tasks
-- if claude requires text to end a turn, use only the line the calling skill specifies
+- before sending text, identify the allowed message. if none fits, call the next tool directly
+- keep progress in the loop dir, status file or tool description. no codex commentary, claude narration between tools or `wrap_up` recap
+- a completed review, CI result or owner report is input for the next step. record it and continue
+- ask once per blocker. continue independent work
+- if a turn must end with text while waiting, use only the calling skill's wait line

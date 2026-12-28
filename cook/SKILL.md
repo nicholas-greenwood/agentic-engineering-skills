@@ -1,6 +1,6 @@
 ---
 name: cook
-description: turn a broad goal into a linear plan and verified PRs
+description: turn a broad goal into a plan in linear and verified PRs
 disable-model-invocation: true
 ---
 
@@ -15,34 +15,32 @@ use `/model-routing`. call fable natively in claude code and through `/cross-har
 - establish a baseline and identify what must stay true
 - follow the research guidance in `/plan`. have sub-agents including fable explore different approaches.
   give them room to follow leads, build prototypes, run experiments and challenge the premise
-- look for easy wins and changes that raise the standard across the system.
-  for example, when tightening types, what mistakes could the compiler prevent across the codebase?
+- distinguish the requested outcome from adjacent opportunities. if the request is a comparison, a failing result is a finding, not permission to change the product
 - test the most promising idea even if it looks hard. set an ambitious outcome you can demonstrate
 
 ## plan
 
-- use `/plan` to write 1 linear plan. include how you'll verify the combined effect of the PRs
+- use `/plan` to create or update 1 linear issue. map parallel tracks and dependencies, exclusions and the combined check
+- if the user approved a prototype, compare the same inputs, interactions and visible outcomes against it
 - for each PR, read and follow `## loop or mini loop` in `.agents/skills/mini-loop/SKILL.md`.
   record `full loop` or `mini loop` in that PR's plan entry and pass the choice to its owner.
   reassess whenever you add a PR or change its scope, including during delivery
-- give a fresh fable session the goal, evidence and saved plan.
-  ask where the plan aims too low, how it could fail and what to add, cut or change
-- test its suggestions, experimenting where evidence is missing. revise the plan where warranted and proceed straight to delivery
+- give a fresh fable session the goal, evidence and linear issue.
+  ask how the plan could fail and which pieces can be removed while keeping the goal
+- test its suggestions. save revisions in linear and read the issue back before dispatch. give each owner the issue URL
 
 ## deliver
 
-read and follow `.agents/skills/orchestrate-multi-pr-work/SKILL.md`.
-choose each PR writer with `/model-routing` and set high effort
-leave merging to the user unless authorised
+read and follow `.agents/skills/orchestrate-multi-pr-work/SKILL.md`, including its silent run through handover.
+choose the model and effort for each PR writer with `/model-routing`
+leave merging to the user unless authorised. follow `.agents/skills/git/merge.md` for restacks and authorised merges
 
 - make reversible decisions within the goal. when only the user can settle something, recommend a choice and keep independent work moving
-- add, drop, split, combine or reshape PRs as you learn. keep linear, the status file and owners in sync with the revised plan.
+- reshape PRs within the goal as you learn. if a change grows into a new workflow, try the smallest existing interface first. keep optional work out of the stack. update the linear issue, status file and affected owners together.
   before dropping a parent, rebase or replan its children. stop work on dropped PRs and close any you opened for them
 - deliver PRs the user can merge without reviewing code. have owners resolve findings from independent review and verification, then recheck affected work.
   keep PRs with unresolved safety concerns out of the merge list
-- before marking the run done, verify the PRs together against the original baseline and what must stay true.
-  if the gain is small, revisit the approach even if every PR passed.
-  if another pass would materially advance the goal at reasonable cost and risk, take it
+- verify the combined result against the original baseline and what must stay true. reuse the integration proof. stop when the agreed outcome holds. if it falls short, test the smallest change likely to close the measured gap
 
 ## handover
 

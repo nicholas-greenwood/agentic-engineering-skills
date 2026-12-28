@@ -1,34 +1,38 @@
 ---
 name: model-routing
-description: choose a model and reasoning effort for any task or sub-agent
+description: use before delegating or writing code to choose the model and reasoning effort
 ---
 
-small tasks are often quicker to do yourself once you count the handoff and checking the result
-parallel work, a fresh perspective or keeping a large investigation out of your context can make delegation worthwhile
+do small tasks yourself if eligible and the workflow allows it. delegate for parallel work, independent judgement or to keep a large investigation out of context
+choose for the helper's own task, even in a production repo. use the latest models
 
-choose the model and effort for each agent's part of the work
-weigh quality, speed and total cost, including retries and verification
+## writing code
 
-a cheaper model can be a good fit when you can readily check its findings, even on a critical project
-a stronger model can save time when checking its judgement would mean repeating the investigation
+- for `redacted` and other production or critical projects, use astra or opus with high reasoning for all code for merge, including tests and tooling
+- for non-critical personal projects and prototypes, prefer sol medium when delegating implementation in codex. in claude, try haiku for edits you can check with a small test
+- never use luna to write or edit code, including snippets, tests and tooling
 
-- for important work, use only medium, high or extra high (xhigh) reasoning effort
+before writing production code, confirm the live model and effort. saved sessions and defaults can be stale
+if either is unknown or ineligible, reassign the writing role to astra or opus at high effort. a dispatched agent hands back to its caller for reassignment
 
-## code for merge
+when reassigning, keep the calling workflow's ownership rules
+- for `/mini-loop` and other owner-only workflows, transfer the whole task and its progress to the new owner. never add a worker
+- for `/loop`, follow its editing contract. dispatch a worker when required, including when an inline edit grows
+- for a standalone edit, delegate just the edit and its check
 
-- for `redacted` and other production or critical projects, only the latest astra or opus may write code for merge, including tests and tooling
-  - if you're using another model, delegate the implementation or rewrite to an eligible model
-- for non-critical work outside production, including personal projects and prototypes, any model can write code. weigh any extra spend against the time it could save or the quality it could add
+## choosing a helper
 
-## models
+| harness | cheaper to stronger |
+| --- | --- |
+| codex | luna, terra, sol, astra |
+| claude | haiku, opus |
 
-use the latest versions of these models:
-- codex: astra > sol > terra > luna
-- claude: opus > haiku
+for investigations, start near the cheaper end when you can quickly verify the result with a command, a test or a source
+move up when a mistake would be costly or checking the answer would mean repeating the investigation
+use medium to high reasoning. start luna and haiku at high. reserve xhigh for exceptional cases
 
-terra is a good fit for computer use that requires little reasoning
-
-## delegation
-
-- when delegating, start a fresh conversation and explicitly choose the model and reasoning effort
-- use `/cross-harness-sub-agent` when the model you want is in the other harness
+follow explicit user choices and specialist requirements
+start a fresh conversation with explicit model and reasoning effort. use `/cross-harness-sub-agent` for the other harness
+ask for a quick way to check the result
+give the writer an input and expected output for each exception. for anything that must stay unchanged, pick an input the general rule would alter and have the writer check it stays identical
+only ask for another pass when a realistic input or an explicit requirement fails. send that case to the same worker and check the fix

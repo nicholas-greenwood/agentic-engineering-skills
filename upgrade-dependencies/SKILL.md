@@ -42,7 +42,7 @@ modes:
 
 3. dispatch each non-empty group
    - create 1 task per group in its own worktree; this skill is the authorisation to spawn them
-   - codex: use `create_thread` with a worktree environment, the astra ID from `/model-routing` and high reasoning
+   - codex: use `create_thread` with a worktree environment and choose the model and reasoning effort for each group with `/model-routing`
      - `clientThreadId` means setup is queued and completes dispatch.
        keep the ID and resolve the task when setup finishes
      - skip retries and fallbacks for that group

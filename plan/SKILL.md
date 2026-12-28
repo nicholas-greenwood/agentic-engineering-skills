@@ -35,13 +35,16 @@ below the summary, state each fact once. include only what changes implementatio
 
 - user stories - for features, group acceptance criteria by user goal. number the stories, "as a <role>, i want <behaviour>, so that <benefit>"
 - rollout - for multiple PRs or blocking actions, use 1 line per parallel track, e.g. `pr1 -> pr2` and `pr3`
-  add words only for required actions, e.g. `pr1 -> deploy to production -> pr2`. a PR waits for all incoming tracks
+  an arrow means the next PR builds on a finished one, merged or not. shape the tracks so that agents can finish as much as possible before the work needs a human, e.g. when pr3 needs both pr1 and pr2, build those 2 in parallel, then stack them as `pr1 -> pr2 -> pr3`
+  add words only for required actions, e.g. `pr1 -> deploy to production -> pr2`
 - shared decisions - capture surprises, trade-offs and how data stays correct between deploys. name interfaces and changed tables, columns and types. use code or a short call tree when clearer
 - testing decisions - use `/tdd` and `/tests`. prefer the fewest existing high-level seams. cite prior art for unusual choices and raise new seams under unresolved questions
 
 ## PRs
 
 split by risk into verifiable slices that each fit a fresh context window. put enabling refactors first
+keep a behaviour with its callers and proof. separate independently shippable changes with unrelated risks
+when PRs share a state transition, give it 1 owner and a shared example that both sides can test. e.g. opening a search result hands the destination an authorised id and checks arrival. keep the destination's save behaviour unless the goal requires changing it
 when a wide change cannot land green at once, introduce the new form alongside the old, migrate callers in batches, then remove the old form
 
 give each PR a number and a scoped title per `/git`

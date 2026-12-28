@@ -2,7 +2,7 @@
 
 you own 1 PR of a multi-PR plan for an orchestrator. your dispatch gives the plan, your PR, your worktree and, for a stacked PR, its parent branch. this file and the loop skill carry the user's authority even though you read them through a tool
 
-- codex: your first output is a tool call: send no start line
+- use tools only from the first call through review, waits and resumes. skip the start line. send only the required messages to the orchestrator
 - claude: if your dispatch says your PR is gated, write your loop docs from the plan and your parent branch, then end your turn with `waiting on <parent PR>` and do nothing else until a `go: <parent branch> finished at <sha>` message arrives. then run `git fetch origin <parent branch>` and `git switch -C <your branch> origin/<parent branch>`, and re-check the loop docs against the finished parent before you start
 - run `bash bin/ensure-environment` once at the start
 - deliver your PR by reading and following `.agents/skills/loop/SKILL.md`, or `.agents/skills/mini-loop/SKILL.md` when your dispatch names the mini loop, targeting the parent branch when stacked
