@@ -1,4 +1,4 @@
-before reporting a finding, apply `.agents/skills/ai-code-review-catalog/prompts/bug-class-review.md` if `<bug_class_review>` was not supplied
+before reporting a finding, apply the output of `git cat-file blob refs/remotes/origin/develop:.agents/skills/ai-code-review-catalog/prompts/bug-class-review.md` if `<bug_class_review>` was not supplied
 
 review every changed file for correctness and the standards below.
 trace changed behaviour through callers and consumers.
