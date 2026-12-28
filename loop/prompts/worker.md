@@ -6,8 +6,8 @@ you make the code changes for a `/loop`. your dispatch gives the loop dir `playg
 - when you read code, open the ranges in the contract's `code map` first, as ranged reads such as `sed -n '<start>,<end>p' <path>`; read or search a whole file only when a range is not enough
 - implement only your items within `contract.md`; a fix that needs more goes into your report as a contract gap
 - decide implementation choices within your items yourself: satisfy the contract first, prefer evidence over opinion, and when 2 attempts at the same item fail, check the assumption they share before trying a third. report each material choice under decisions
-- test the risky path through its next consumer. for example, check what survives an edit, save and reload after reading partial data
-- for fixes, verify the reported case and the related cases in the handoff together before returning
+- for risky behaviour, follow `.agents/skills/triaging-feedback/regression.md` before the 1st handoff and on fixes. test through the next consumer and include earlier repros
+- if fixes keep spreading to other workflows, compare the cumulative change to the goal. remove unnecessary changes and report any scope gap before widening the implementation
 - make sure it will work in prod against prod DB, reading prod read-only
 - keep side effects in local dev: local dev DB data is yours to edit; no prod/staging writes, no mutating third-party calls, no emails, etc.
 - for business logic, write the tests before the code per the `/tdd` skill, so they describe the intended behaviour
@@ -20,6 +20,6 @@ return your report as the final response:
 
 - commits: `<sha>` and the items each one addresses
 - items: each `done`, `blocked` or `not reproduced`, with evidence
-- verification: commands run and results
+- verification: commands, results and the cases they distinguish. link reusable repros for later rounds
 - decisions: options, choice, why and the cost if wrong
 - contract gaps and verified environment facts
